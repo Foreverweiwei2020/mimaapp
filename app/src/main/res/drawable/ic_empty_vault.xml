@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- Background circle -->
+    <path
+        android:fillColor="#E8F5E9"
+        android:pathData="M60,60m-50,0a50,50 0,1 1,100 0a50,50 0,1 1,-100 0" />
+    <!-- Vault body -->
+    <path
+        android:fillColor="#C8E6C9"
+        android:pathData="M30,40h60v50c0,3 -2,5 -5,5h-50c-3,0 -5,-2 -5,-5z" />
+    <!-- Vault door outline -->
+    <path
+        android:fillColor="#81C784"
+        android:pathData="M32,42h56v46c0,2 -1,4 -4,4h-48c-3,0 -4,-2 -4,-4z" />
+    <!-- Vault inner circle -->
+    <path
+        android:fillColor="#E8F5E9"
+        android:pathData="M60,65m-18,0a18,18 0,1 1,36 0a18,18 0,1 1,-36 0" />
+    <!-- Vault handle horizontal -->
+    <path
+        android:fillColor="#4CAF50"
+        android:pathData="M42,65h10v4h-10z" />
+    <!-- Vault handle vertical -->
+    <path
+        android:fillColor="#4CAF50"
+        android:pathData="M68,65h4v10h-4z" />
+    <!-- Key icon -->
+    <path
+        android:fillColor="#66BB6A"
+        android:pathData="M78,30m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+    <path
+        android:fillColor="#66BB6A"
+        android:pathData="M80,34l8,8l-2,2l-8,-8z" />
+    <path
+        android:fillColor="#66BB6A"
+        android:pathData="M86,42l3,3l-1,1l-3,-3z" />
+    <path
+        android:fillColor="#66BB6A"
+        android:pathData="M88,44l2,2l-1,1l-2,-2z" />
+    <!-- Lock dots -->
+    <path
+        android:fillColor="#A5D6A7"
+        android:pathData="M55,58m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
+    <path
+        android:fillColor="#A5D6A7"
+        android:pathData="M65,58m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
+    <path
+        android:fillColor="#A5D6A7"
+        android:pathData="M60,63m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
+</vector>

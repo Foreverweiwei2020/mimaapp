@@ -1,0 +1,235 @@
+<resources>
+    <!-- App -->
+    <string name="app_name">密码管理</string>
+
+    <!-- Navigation & Tabs -->
+    <string name="tab_password">密码</string>
+    <string name="tab_discover">发现</string>
+    <string name="tab_mine">我的</string>
+
+    <!-- Top Banner -->
+    <string name="banner_title">密码管理</string>
+    <string name="action_settings">设置</string>
+    <string name="action_import">导入</string>
+    <string name="action_export">导出</string>
+
+    <!-- Search Bar -->
+    <string name="search_placeholder">搜索账号/网站/备注</string>
+    <string name="search_clear">清除</string>
+    <string name="search_cancel">取消</string>
+
+    <!-- Empty States -->
+    <string name="empty_no_accounts">暂无账号</string>
+    <string name="empty_no_accounts_hint">点击右下角按钮添加你的第一个账号</string>
+    <string name="empty_no_results">未找到匹配的账号</string>
+    <string name="empty_no_results_hint">换个关键词试试吧</string>
+    <string name="empty_category_empty">该分类下暂无账号</string>
+
+    <!-- Add/Edit Account Screen -->
+    <string name="screen_add_account">添加账号</string>
+    <string name="screen_add_account_hint">快速创建安全密码</string>
+    <string name="screen_edit_account">编辑账号</string>
+    <string name="action_back">返回</string>
+    <string name="field_account_name">账号名称</string>
+    <string name="field_account_name_hint">例如：支付宝</string>
+    <string name="field_username">账号 / 用户名</string>
+    <string name="field_username_hint">输入账号或用户名</string>
+    <string name="field_password">密码</string>
+    <string name="field_password_hint">输入密码</string>
+    <string name="action_show_password">显示密码</string>
+    <string name="action_hide_password">隐藏密码</string>
+    <string name="action_generate_password">密码生成器</string>
+    <string name="field_category">分类标签</string>
+    <string name="field_notes">备注</string>
+    <string name="field_notes_hint">可选，添加备注信息</string>
+    <string name="field_color">选择颜色</string>
+    <string name="action_save">保存</string>
+    <string name="action_save_changes">保存修改</string>
+    <string name="validation_fill_required">请填写账号名称和账号</string>
+    <string name="toast_account_saved">账号已保存</string>
+    <string name="toast_account_updated">账号已更新</string>
+
+    <!-- Account Card -->
+    <string name="password_placeholder">*******</string>
+    <string name="action_copy">复制</string>
+    <string name="action_view">查看</string>
+    <string name="action_edit">编辑</string>
+    <string name="action_delete">删除</string>
+    <string name="suggested_category_social">社交</string>
+    <string name="suggested_category_finance">金融</string>
+    <string name="suggested_category_work">工作</string>
+    <string name="suggested_category_shopping">购物</string>
+    <string name="suggested_category_entertainment">娱乐</string>
+    <string name="suggested_category_learning">学习</string>
+    <string name="suggested_category_travel">旅游</string>
+    <string name="suggested_category_health">健康</string>
+    <string name="suggested_category_other">其他</string>
+    <string name="toast_copied_username">已复制账号: %s</string>
+    <string name="toast_copied_password">已复制密码: %s</string>
+    <string name="toast_password_copied_confirm">密码已复制到剪贴板</string>
+    <string name="dialog_delete_title">确认删除</string>
+    <string name="dialog_delete_message">确定要删除账号「%s」吗？</string>
+
+    <!-- Category Filter -->
+    <string name="category_all">全部</string>
+    <string name="category_favorites">收藏</string>
+    <string name="category_default">默认</string>
+    <string name="category_social">社交</string>
+    <string name="category_finance">金融</string>
+    <string name="category_work">工作</string>
+    <string name="category_shopping">购物</string>
+    <string name="category_entertainment">娱乐</string>
+    <string name="category_learning">学习</string>
+    <string name="category_other">其他</string>
+    <string name="dialog_add_category_title">添加分类</string>
+    <string name="field_category_name_hint">输入分类名称</string>
+    <string name="label_suggested_categories">推荐分类</string>
+    <string name="action_add">添加</string>
+
+    <!-- Password Generator -->
+    <string name="dialog_password_generator_title">密码生成器</string>
+    <string name="action_regenerate">重新生成</string>
+    <string name="toast_password_copied">密码已复制</string>
+    <string name="label_password_length">长度: %d</string>
+    <string name="toggle_uppercase">大写字母 (A-Z)</string>
+    <string name="toggle_lowercase">小写字母 (a-z)</string>
+    <string name="toggle_digits">数字 (0-9)</string>
+    <string name="toggle_special">特殊字符 (!@#$%)</string>
+    <string name="action_use_password">使用此密码</string>
+
+    <!-- Password Strength -->
+    <string name="password_strength">密码强度: %s</string>
+    <string name="strength_weak">弱</string>
+    <string name="strength_fair">一般</string>
+    <string name="strength_good">良好</string>
+    <string name="strength_strong">强</string>
+    <string name="strength_very_strong">非常强</string>
+
+    <!-- Settings Screen -->
+    <string name="screen_settings">设置</string>
+    <string name="settings_appearance">外观</string>
+    <string name="settings_theme_mode">主题模式</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色模式</string>
+    <string name="theme_dark">深色模式</string>
+    <string name="settings_security">安全</string>
+    <string name="settings_biometric_unlock">生物认证解锁</string>
+    <string name="settings_biometric_subtitle">使用指纹或面容识别解锁</string>
+    <string name="settings_category_management">分类管理</string>
+    <string name="settings_my_categories">我的分类</string>
+    <string name="settings_about">关于</string>
+    <string name="settings_version">版本信息</string>
+    <string name="version_number">1.0.0</string>
+    <string name="dialog_select_theme_title">选择主题</string>
+
+    <!-- Gesture Lock -->
+    <string name="gesture_setup_first">绘制手势密码</string>
+    <string name="gesture_setup_confirm">再次绘制以确认</string>
+    <string name="gesture_verify">请绘制手势密码解锁</string>
+    <string name="gesture_biometric_title">生物认证解锁</string>
+    <string name="gesture_biometric_subtitle">使用指纹或面容识别快速解锁</string>
+    <string name="gesture_biometric_use_gesture">使用手势</string>
+    <string name="gesture_biometric_failed">生物认证失败，请使用手势密码</string>
+    <string name="gesture_too_short">手势点太少，请至少连接4个点</string>
+    <string name="gesture_mismatch">两次手势不一致，请重新绘制</string>
+    <string name="gesture_wrong">手势错误，请重试</string>
+    <string name="gesture_wrong_attempts">手势错误，剩余 %d 次尝试机会</string>
+    <string name="gesture_attempts_remaining">剩余 %d 次尝试机会</string>
+    <string name="gesture_locked_out">连续失败次数过多，请等待 %d 秒后再试</string>
+    <string name="gesture_forgot_gesture">忘记手势密码？</string>
+    <string name="gesture_forgot_dialog_title">忘记手势密码</string>
+    <string name="gesture_forgot_dialog_message">重置将清除当前手势密码，您需要重新设置。这不会删除您的账号数据。</string>
+    <string name="gesture_forgot_reset">重置密码</string>
+    <string name="action_use_biometric">使用生物认证解锁</string>
+
+    <!-- Category Management -->
+    <string name="settings_categories_count">个分类</string>
+    <string name="category_default_tag">默认</string>
+    <string name="dialog_delete_category_title">删除分类</string>
+    <string name="dialog_delete_category_message">确定要删除分类「%s」吗？该分类下的账号将保留在「默认」分类中。</string>
+    <string name="dialog_rename_category_title">重命名分类</string>
+    <string name="validation_category_empty">分类名称不能为空</string>
+    <string name="validation_category_exists">该分类名称已存在</string>
+
+    <!-- Search -->
+    <string name="search_history_title">搜索历史</string>
+    <string name="search_history_clear_all">清除全部</string>
+
+    <!-- Import/Export -->
+    <string name="dialog_export_success_title">导出成功</string>
+    <string name="dialog_export_success_message">文件已保存到指定位置。</string>
+    <string name="dialog_export_account_count">共 %d 条账号</string>
+    <string name="action_share">分享</string>
+    <string name="action_close">关闭</string>
+
+    <!-- Backup -->
+    <string name="settings_backup">备份与恢复</string>
+    <string name="settings_auto_backup">自动备份</string>
+    <string name="settings_auto_backup_subtitle">定时自动备份账号数据</string>
+    <string name="settings_backup_now">立即备份</string>
+    <string name="settings_backup_now_subtitle">手动创建本地备份</string>
+    <string name="settings_manage_backups">管理备份</string>
+    <string name="settings_manage_backups_subtitle">查看和恢复历史备份</string>
+    <string name="settings_last_backup">上次备份</string>
+    <string name="settings_backup_count">备份次数: %d</string>
+    <string name="settings_no_backup_yet">暂无备份记录</string>
+    <string name="dialog_backup_success">备份成功</string>
+    <string name="dialog_backup_failed">备份失败: %s</string>
+    <string name="dialog_restore_title">恢复备份</string>
+    <string name="dialog_restore_message">恢复备份将替换当前所有数据，确定要继续吗？</string>
+    <string name="dialog_restore_success">恢复成功，共导入 %d 条账号</string>
+    <string name="dialog_restore_failed">恢复失败: %s</string>
+    <string name="action_restore">恢复</string>
+    <string name="settings_backup_interval">备份间隔</string>
+    <string name="settings_backup_interval_6h">每6小时</string>
+    <string name="settings_backup_interval_12h">每12小时</string>
+    <string name="settings_backup_interval_24h">每天</string>
+    <string name="settings_backup_interval_48h">每2天</string>
+    <string name="settings_backup_interval_168h">每周</string>
+    <string name="dialog_select_backup_interval">选择备份间隔</string>
+    <string name="settings_about_backup">关于备份</string>
+    <string name="settings_about_backup_message">备份数据已使用 AES-256 加密，仅限当前设备解密。请勿在不安全渠道分享。</string>
+    <string name="dialog_delete_backup_title">删除备份</string>
+    <string name="dialog_delete_backup_message">确定要删除此备份吗？</string>
+    <string name="settings_backup_empty">暂无本地备份</string>
+
+    <!-- FTP -->
+    <string name="settings_ftp">云端同步</string>
+    <string name="settings_ftp_subtitle">将备份上传到FTP服务器</string>
+    <string name="dialog_ftp_config_title">配置FTP服务器</string>
+    <string name="field_ftp_host">服务器地址</string>
+    <string name="field_ftp_host_hint">例如: ftp.example.com</string>
+    <string name="field_ftp_port">端口</string>
+    <string name="field_ftp_username">用户名</string>
+    <string name="field_ftp_username_hint">FTP用户名</string>
+    <string name="field_ftp_password">密码</string>
+    <string name="field_ftp_password_hint">FTP密码</string>
+    <string name="field_ftp_remote_path">远程目录</string>
+    <string name="field_ftp_remote_path_hint">例如: /backups</string>
+    <string name="action_test_connection">测试连接</string>
+    <string name="dialog_ftp_test_success">连接成功</string>
+    <string name="dialog_ftp_test_failed">连接失败: %s</string>
+    <string name="settings_ftp_enabled">启用FTP上传</string>
+    <string name="settings_ftp_enabled_subtitle">备份完成后自动上传到FTP服务器</string>
+    <string name="settings_ftp_cloud_list">云端备份列表</string>
+    <string name="settings_ftp_cloud_list_subtitle">查看和下载云端备份文件</string>
+    <string name="action_refresh">刷新</string>
+    <string name="action_download">下载</string>
+    <string name="settings_ftp_cloud_empty">暂无云端备份</string>
+    <string name="dialog_ftp_download_success">下载成功，已恢复 %d 条账号</string>
+    <string name="dialog_ftp_download_failed">下载失败: %s</string>
+    <string name="dialog_restore_cloud_title">恢复云端备份</string>
+    <string name="dialog_restore_cloud_message">恢复备份将替换当前所有数据，确定要继续吗？</string>
+
+    <!-- Security -->
+    <string name="settings_security_encryption">数据加密</string>
+    <string name="settings_security_encryption_subtitle">使用SQLCipher加密本地数据库</string>
+    <string name="settings_security_clipboard_auto_clear">剪贴板自动清除</string>
+    <string name="settings_security_clipboard_auto_clear_subtitle">复制密码后60秒自动清除剪贴板</string>
+
+    <!-- Routes -->
+    <string name="route_password_manager">password_manager</string>
+    <string name="route_add_account">add_account</string>
+    <string name="route_edit_account">edit_account</string>
+    <string name="route_settings">settings</string>
+</resources>
