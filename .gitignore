@@ -1,6 +1,5 @@
 *.iml
 .gradle
-/local.properties
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
@@ -16,12 +15,3 @@ local.properties
 *.zip
 *.html
 *.json
-reports/
-demo_project/
-test_code/
-docs/
-check_code.py
-rules_parser.py
-verify_fix.py
-rules
-cursor_config.json
