@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -31,9 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.data.AppLogger
-import com.example.myapplication.ui.theme.Brand500
-import com.example.myapplication.ui.theme.Slate400
-import com.example.myapplication.ui.theme.Slate600
+import com.example.myapplication.ui.theme.*
 
 @Immutable
 private data class ErrorState(val throwable: Throwable)
@@ -86,7 +82,7 @@ private fun ErrorFallback(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF4F8FC))
+            .background(MaterialTheme.colorScheme.screenBackground)
             .padding(32.dp),
         contentAlignment = Alignment.Center
     ) {

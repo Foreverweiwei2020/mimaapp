@@ -548,22 +548,32 @@ fun PasswordManagerScreen(
                 visible = isExpanded,
                 modifier = Modifier
                     .align(androidx.compose.ui.Alignment.TopCenter)
-                    .padding(top = 80.dp),
+                    .padding(top = 92.dp),
                 enter = expandVertically(),
                 exit = shrinkVertically()
             ) {
-                ExpandableCard(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    categories = categories,
-                    selectedCategory = selectedCategory,
-                    onCategorySelected = onCategorySelected,
-                    showFavorites = true,
-                    favoritesCount = favoritesCount,
-                    isExpanded = isExpanded,
-                    onExpandClick = { isExpanded = !isExpanded }
-                )
+                        .background(MaterialTheme.colorScheme.screenBackground)
+                ) {
+                    HorizontalDivider(
+                        thickness = 0.5.dp,
+                        color = Color.White
+                    )
+                    ExpandableCard(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        categories = categories,
+                        selectedCategory = selectedCategory,
+                        onCategorySelected = onCategorySelected,
+                        showFavorites = true,
+                        favoritesCount = favoritesCount,
+                        isExpanded = isExpanded,
+                        onExpandClick = { isExpanded = !isExpanded }
+                    )
+                }
             }
         }
     }

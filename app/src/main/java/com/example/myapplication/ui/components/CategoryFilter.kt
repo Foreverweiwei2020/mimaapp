@@ -2,10 +2,7 @@ package com.example.myapplication.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,11 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.data.CategoryManager
-import com.example.myapplication.ui.theme.Slate100
-import com.example.myapplication.ui.theme.Slate400
-import com.example.myapplication.ui.theme.Slate500
-import com.example.myapplication.ui.theme.Slate700
-import com.example.myapplication.ui.theme.White
+import com.example.myapplication.ui.theme.*
 import com.example.myapplication.Strings
 
 @Composable
@@ -42,13 +35,13 @@ fun CategoryFilter(
             .fillMaxWidth()
             .background(Color.Transparent)
     ) {
-        Row(
+        FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            maxItemsInEachRow = 6
         ) {
             CategoryChip(
                 text = Strings.get(context, "category_all"),
@@ -95,7 +88,7 @@ fun CategoryChip(
     color: Color,
     onClick: () -> Unit
 ) {
-    val isDark = isSystemInDarkTheme()
+    val isDark = LocalIsDark.current
     val backgroundColor = if (isSelected) color else if (isDark) Slate700 else White
     val textColor = if (isSelected) White else if (isDark) Slate400 else Slate500
 

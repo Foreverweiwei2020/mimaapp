@@ -23,10 +23,10 @@ public val ColorScheme.chipUnselectedText: Color
     @Composable get() = if (LocalIsDark.current) Slate400 else Slate500
 
 public val ColorScheme.accountCardBackground: Color
-    @Composable get() = if (LocalIsDark.current) Color(0xFF333333) else White
+    @Composable get() = if (LocalIsDark.current) SearchBarDarkBg else White
 
 public val ColorScheme.screenBackground: Color
-    @Composable get() = if (LocalIsDark.current) SearchBarDarkBg else Color(0xFFF4F8FB)
+    @Composable get() = if (LocalIsDark.current) Color(0xFF293A4C) else Color(0xFFEEF4F7)
 
 public val ColorScheme.searchBarBackground: Color
     @Composable get() = if (LocalIsDark.current) SearchBarDarkBg else White
@@ -65,7 +65,7 @@ private val LightColorScheme = lightColorScheme(
     onPrimaryContainer = Brand700,
     secondary = Slate400,
     onSecondary = White,
-    background = Slate100,
+    background = Color(0xFFEEF4F7),
     onBackground = Slate800,
     surface = Color.Transparent,
     onSurface = Slate800,
@@ -94,7 +94,7 @@ private val DarkColorScheme = darkColorScheme(
     onPrimaryContainer = Brand100,
     secondary = Slate400,
     onSecondary = Slate900,
-    background = Slate900,
+    background = Color(0xFF293A4C),
     onBackground = Slate100,
     surface = Color.Transparent,
     onSurface = Slate100,

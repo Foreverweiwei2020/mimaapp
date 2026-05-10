@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.example.myapplication.Strings
 import com.example.myapplication.data.BackupManager
 import com.example.myapplication.data.FtpManager
+import com.example.myapplication.ui.theme.*
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -35,8 +36,6 @@ import java.util.Locale
 
 private val PrimaryBlue = Color(0xFF377DFF)
 private val LightBlue = Color(0xFF4B8EF7)
-private val CardBg = Color.White
-private val PageBg = Color(0xFFF5F5F7)
 private val DividerColor = Color(0xFFECECEC)
 private val SuccessGreen = Color(0xFF54B46F)
 private val BorderDash = Color(0xFFCFDCF8)
@@ -106,7 +105,7 @@ fun FtpSettingsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(PageBg)
+            .background(MaterialTheme.colorScheme.screenBackground)
     ) {
         TopNavBar(
             title = "云端同步",
@@ -281,7 +280,7 @@ private fun TopNavBar(
         modifier = Modifier
             .fillMaxWidth()
             .height(88.dp)
-            .background(CardBg)
+            .background(MaterialTheme.colorScheme.formCardBackground)
             .padding(top = 42.dp)
     ) {
         Box(
@@ -324,7 +323,7 @@ private fun EnableCard(
             .fillMaxWidth()
             .padding(horizontal = 18.dp, vertical = 16.dp),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = CardBg),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.formCardBackground),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
@@ -411,7 +410,7 @@ private fun FtpConfigCard(
             .fillMaxWidth()
             .padding(horizontal = 18.dp, vertical = 0.dp),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = CardBg),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.formCardBackground),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
@@ -732,7 +731,7 @@ private fun BackupCard(
             .fillMaxWidth()
             .padding(horizontal = 18.dp, vertical = 16.dp),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = CardBg),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.formCardBackground),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
@@ -915,7 +914,7 @@ private fun CloudFilesCard(
             .fillMaxWidth()
             .padding(horizontal = 18.dp, vertical = 0.dp),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = CardBg),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.formCardBackground),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(

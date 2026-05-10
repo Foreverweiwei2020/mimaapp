@@ -7,7 +7,7 @@
     <!-- Accent -->
     <color name="accent">#3B82F6</color>
     <!-- Background -->
-    <color name="background">#F1F5F9</color>
+    <color name="background">#EEF4F7</color>
     <color name="surface">#FFFFFF</color>
     <!-- Status bar -->
     <color name="status_bar">#2563EB</color>

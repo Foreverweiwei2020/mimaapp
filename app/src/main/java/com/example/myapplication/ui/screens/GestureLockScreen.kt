@@ -19,9 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,10 +42,7 @@ import androidx.compose.ui.unit.sp
 import com.example.myapplication.data.AppBiometricManager
 import com.example.myapplication.data.GestureLockManager
 import com.example.myapplication.data.GestureVerifyResult
-import com.example.myapplication.ui.theme.Brand500
-import com.example.myapplication.ui.theme.BrandGreen500
-import com.example.myapplication.ui.theme.Slate400
-import com.example.myapplication.ui.theme.Slate600
+import com.example.myapplication.ui.theme.*
 import com.example.myapplication.Strings
 import kotlinx.coroutines.delay
 import kotlin.math.hypot
@@ -196,11 +191,10 @@ private fun BiometricFirstView(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFE8F5E9)),
+            .background(MaterialTheme.colorScheme.screenBackground),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            // Large fingerprint icon
             Box(
                 modifier = Modifier
                     .size(96.dp)
@@ -282,7 +276,7 @@ private fun GestureLockView(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFFE8F5E9)),
+            .background(MaterialTheme.colorScheme.screenBackground),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {

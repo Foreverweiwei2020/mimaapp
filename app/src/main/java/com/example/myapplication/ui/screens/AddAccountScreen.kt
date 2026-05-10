@@ -1,24 +1,16 @@
 package com.example.myapplication.ui.screens
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
@@ -27,11 +19,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel as vm
@@ -40,16 +39,85 @@ import com.example.myapplication.data.CategoryManager
 import com.example.myapplication.ui.components.ErrorBoundary
 import com.example.myapplication.ui.components.PasswordGeneratorDialog
 import com.example.myapplication.ui.theme.*
-import com.example.myapplication.Strings
 import com.example.myapplication.ui.viewmodel.AddAccountViewModel
 
-private val themeColors = listOf(
-    Color(0xFF2577FF), Color(0xFF17C3D8), Color(0xFF50B870),
-    Color(0xFFFFC133), Color(0xFFFF9533), Color(0xFFFF4444),
-    Color(0xFF9955DD), Color(0xFFA8ADB8)
-)
+// ── HTML Colors ──
+private val TextPrimary = Color(0xFF1C1C1E)
+private val TextSecondary = Color(0xFF6D6D72)
+private val TextPlaceholder = Color(0xFFC7C7CD)
+private val LinkBlue = Color(0xFF007AFF)
+private val SeparatorColor = Color(0xFFE5E5EA)
+private val EyeColor = Color(0xFF8E8E93)
 
-@OptIn(ExperimentalMaterial3Api::class)
+// ── Color Circle Colors (matching HTML exactly) ──
+private val CircleGreen = Color(0xFF34C759)
+private val CircleOrange = Color(0xFFFF9500)
+private val CircleBlue = Color(0xFF007AFF)
+private val CirclePurple = Color(0xFFAF52DE)
+private val CircleRed = Color(0xFFFF3B30)
+private val CircleDark = Color(0xFF4A4A4A)
+
+private val htmlColorList = listOf(CircleGreen, CircleOrange, CircleBlue, CirclePurple, CircleRed, CircleDark)
+
+// ── Custom Icons (matching HTML SVG paths exactly) ──
+
+private val ArrowBackSvg = ImageVector.Builder(
+    name = "ArrowBack", defaultWidth = 20.dp, defaultHeight = 20.dp,
+    viewportWidth = 20f, viewportHeight = 20f
+).apply {
+    path(fill = null, stroke = SolidColor(LinkBlue), strokeLineWidth = 2.5f,
+        strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+        moveTo(13f, 4f)
+        lineTo(6.70711f, 10.2929f)
+        curveTo(6.31658f, 10.6834f, 6.31658f, 11.3166f, 6.70711f, 11.7071f)
+        lineTo(13f, 18f)
+    }
+}.build()
+
+private val PwdGenSvg = ImageVector.Builder(
+    name = "PwdGen", defaultWidth = 16.dp, defaultHeight = 16.dp,
+    viewportWidth = 16f, viewportHeight = 16f
+).apply {
+    path(fill = null, stroke = SolidColor(LinkBlue), strokeLineWidth = 1.8f,
+        strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+        moveTo(5.5f, 5.5f); lineTo(3f, 8f); lineTo(5.5f, 10.5f)
+    }
+    path(fill = null, stroke = SolidColor(LinkBlue), strokeLineWidth = 1.8f,
+        strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+        moveTo(10.5f, 5.5f); lineTo(13f, 8f); lineTo(10.5f, 10.5f)
+    }
+    path(fill = null, stroke = SolidColor(LinkBlue), strokeLineWidth = 1.5f,
+        strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+        // circle center (8,8) radius 6.5, approximated with four cubic beziers
+        moveTo(8f, 1.5f)
+        curveTo(11.6f, 1.5f, 14.5f, 4.4f, 14.5f, 8f)
+        curveTo(14.5f, 11.6f, 11.6f, 14.5f, 8f, 14.5f)
+        curveTo(4.4f, 14.5f, 1.5f, 11.6f, 1.5f, 8f)
+        curveTo(1.5f, 4.4f, 4.4f, 1.5f, 8f, 1.5f)
+        close()
+    }
+}.build()
+
+private val CheckSvg = ImageVector.Builder(
+    name = "Check", defaultWidth = 14.dp, defaultHeight = 10.dp,
+    viewportWidth = 14f, viewportHeight = 10f
+).apply {
+    path(fill = null, stroke = SolidColor(Color.White), strokeLineWidth = 2.2f,
+        strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+        moveTo(1f, 5f); lineTo(5f, 9f); lineTo(13f, 1f)
+    }
+}.build()
+
+private val ChevronSvg = ImageVector.Builder(
+    name = "ChevronRight", defaultWidth = 12.dp, defaultHeight = 12.dp,
+    viewportWidth = 12f, viewportHeight = 12f
+).apply {
+    path(fill = null, stroke = SolidColor(TextPlaceholder), strokeLineWidth = 1.8f,
+        strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+        moveTo(4f, 2f); lineTo(8f, 6f); lineTo(4f, 10f)
+    }
+}.build()
+
 @Composable
 fun AddAccountScreen(
     onNavigateBack: () -> Unit,
@@ -61,8 +129,6 @@ fun AddAccountScreen(
     )
 ) {
     val context = LocalContext.current
-    val colors = if (isSystemInDarkTheme()) DarkColorsImpl() else LightColorsImpl()
-
     val name by viewModel.name.collectAsState()
     val subtitle by viewModel.subtitle.collectAsState()
     val password by viewModel.password.collectAsState()
@@ -71,62 +137,232 @@ fun AddAccountScreen(
     val selectedCategory by viewModel.selectedCategory.collectAsState()
     val passwordVisible by viewModel.passwordVisible.collectAsState()
     val showPasswordGenerator by viewModel.showPasswordGenerator.collectAsState()
-    val showCategoryDropdown by viewModel.showCategoryDropdown.collectAsState()
+    val showCategoryPicker by viewModel.showCategoryDropdown.collectAsState()
     val saveError by viewModel.saveError.collectAsState()
     val categories = remember { CategoryManager.getCategories() }
 
-    fun copyToClipboard(text: String) {
-        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("", text))
-        Toast.makeText(context, Strings.get(context, "toast_copied_password"), Toast.LENGTH_SHORT).show()
-    }
-
-    ErrorBoundary {
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .background(colors.background)
-                .verticalScroll(rememberScrollState())
-                .padding(top = 100.dp, start = 20.dp, end = 20.dp, bottom = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(0.dp)
-        ) {
-            NavbarSection(
-                isEditMode = viewModel.isEditMode,
-                context = context,
-                onBackClick = onNavigateBack,
-                colors = colors
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            CardSection(
-                name = name, onNameChange = { viewModel.updateName(it) },
-                subtitle = subtitle, onSubtitleChange = { viewModel.updateSubtitle(it) },
-                password = password, onPasswordChange = { viewModel.updatePassword(it) },
-                passwordVisible = passwordVisible,
-                onTogglePasswordVisibility = { viewModel.togglePasswordVisibility() },
-                onCopyUsername = { copyToClipboard(subtitle) },
-                onCopyPassword = { copyToClipboard(password) },
-                onOpenPasswordGenerator = { viewModel.openPasswordGenerator() },
-                selectedCategory = selectedCategory,
-                showCategoryDropdown = showCategoryDropdown,
-                categories = categories,
-                onCategoryDropdownToggle = {
-                    if (showCategoryDropdown) viewModel.closeCategoryDropdown() else viewModel.openCategoryDropdown()
-                },
-                onCategorySelect = { viewModel.selectCategory(it) },
-                selectedColor = selectedColor,
-                onColorSelect = { viewModel.updateColor(it) },
-                saveError = saveError,
-                isFormValid = viewModel.isFormValid,
-                isEditMode = viewModel.isEditMode,
-                context = context,
-                onSave = { viewModel.save() },
-                colors = colors
-            )
+    LaunchedEffect(saveError) {
+        saveError?.let { msg ->
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            viewModel.clearSaveError()
         }
     }
 
+    ErrorBoundary {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.screenBackground)
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                // ── Nav Bar ──
+                NavBar(
+                    title = "编辑/添加账号",
+                    onBackClick = onNavigateBack
+                )
+
+                // ── Scrollable Content ──
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    // ── Form Card ──
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .padding(top = 16.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.formCardBackground,
+                        shadowElevation = 0.dp
+                    ) {
+                        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                            // 名称
+                            FormRow(
+                                label = "名称",
+                                value = name,
+                                placeholder = "请输入名称",
+                                onValueChange = { viewModel.updateName(it) }
+                            )
+                            HorizontalDivider(thickness = 0.5.dp, color = SeparatorColor)
+
+                            // 账号/用户名
+                            FormRow(
+                                label = "账号/用户名",
+                                value = subtitle,
+                                placeholder = "请输入账号或用户名",
+                                onValueChange = { viewModel.updateSubtitle(it) }
+                            )
+                            HorizontalDivider(thickness = 0.5.dp, color = SeparatorColor)
+
+                            // 密码 (with eye toggle + password generator link)
+                            PasswordSection(
+                                password = password,
+                                passwordVisible = passwordVisible,
+                                onPasswordChange = { viewModel.updatePassword(it) },
+                                onToggleVisibility = { viewModel.togglePasswordVisibility() },
+                                onOpenGenerator = { viewModel.openPasswordGenerator() }
+                            )
+
+                            HorizontalDivider(thickness = 0.5.dp, color = SeparatorColor)
+
+                            // 分类
+                            CategoryRow(
+                                selectedCategory = selectedCategory,
+                                onClick = { viewModel.openCategoryDropdown() }
+                            )
+
+                            HorizontalDivider(thickness = 0.5.dp, color = SeparatorColor)
+
+                            // 颜色
+                            ColorRow(
+                                colors = htmlColorList,
+                                selectedColor = selectedColor,
+                                onColorSelected = { viewModel.updateColor(it) }
+                            )
+
+                            HorizontalDivider(thickness = 0.5.dp, color = SeparatorColor)
+
+                            // 备注
+                            NotesRow(
+                                value = notes,
+                                placeholder = "请输入备注（可选）",
+                                onValueChange = { viewModel.updateNotes(it) }
+                            )
+                        }
+                    }
+
+                    // ── Button Container ──
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .padding(top = 16.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.formCardBackground,
+                        shadowElevation = 0.dp
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 20.dp)
+                        ) {
+                            Button(
+                                onClick = { viewModel.save() },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(46.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = LinkBlue,
+                                    contentColor = Color.White
+                                )
+                            ) {
+                                Text(
+                                    text = "保存修改",
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    letterSpacing = (-0.2).sp,
+                                    lineHeight = 22.sp
+                                )
+                            }
+                        }
+                    }
+
+                    // ── Bottom Safe Area ──
+                    Box(modifier = Modifier.height(34.dp))
+                }
+            }
+        }
+    }
+
+    // ── Category Picker Dialog (iOS style) ──
+    if (showCategoryPicker) {
+        Dialog(
+            onDismissRequest = { viewModel.closeCategoryDropdown() }
+        ) {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.formCardBackground,
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    // Title
+                    Text(
+                        text = "选择分类",
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextPrimary,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 18.dp),
+                        textAlign = TextAlign.Center
+                    )
+
+                    HorizontalDivider(thickness = 0.5.dp, color = SeparatorColor)
+
+                    // Category items
+                    Column {
+                        categories.forEachIndexed { index, cat ->
+                            val isLast = index == categories.lastIndex
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { viewModel.selectCategory(cat) }
+                                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = cat,
+                                    fontSize = 16.sp,
+                                    color = TextPrimary
+                                )
+                                if (cat == selectedCategory) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Check,
+                                        contentDescription = null,
+                                        tint = LinkBlue,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                            if (!isLast) {
+                                HorizontalDivider(
+                                    thickness = 0.5.dp,
+                                    color = SeparatorColor,
+                                    modifier = Modifier.padding(start = 20.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(thickness = 0.5.dp, color = SeparatorColor)
+
+                    // Cancel button
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { viewModel.closeCategoryDropdown() }
+                            .padding(vertical = 14.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "取消",
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = LinkBlue
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    // ── Password Generator Dialog ──
     if (showPasswordGenerator) {
         PasswordGeneratorDialog(
             onDismiss = { viewModel.closePasswordGenerator() },
@@ -136,348 +372,347 @@ fun AddAccountScreen(
     }
 }
 
+// ── Navigation Bar ──
+//  Height: 44px, bg: white, bottom border: 0.5px solid #E5E5EA
+//  Back button: 44x44, absolute left 8px, SVG arrow #007AFF
+//  Title: 17px/600/#1C1C1E, centered
 @Composable
-private fun NavbarSection(
-    isEditMode: Boolean,
-    context: Context,
-    onBackClick: () -> Unit,
-    colors: Any
-) {
-    val c = colors as DynamicColors
-    Row(verticalAlignment = Alignment.CenterVertically) {
+private fun NavBar(title: String, onBackClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(88.dp)
+            .background(MaterialTheme.colorScheme.formCardBackground)
+    ) {
+        // Back button
         Box(
             modifier = Modifier
+                .align(Alignment.CenterStart)
+                .offset(x = 8.dp, y = 10.dp)
                 .size(44.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(c.iconBack)
-                .clickable { onBackClick() },
+                .clickable(onClick = onBackClick),
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = Strings.get(context, "action_back"),
-                tint = c.iconBackTint,
-                modifier = Modifier.size(18.dp)
+                imageVector = ArrowBackSvg,
+                contentDescription = "返回",
+                tint = Color.Unspecified,
+                modifier = Modifier.size(20.dp)
             )
         }
-        Spacer(modifier = Modifier.width(10.dp))
-        Column {
-            Text(
-                text = if (isEditMode) Strings.get(context, "screen_edit_account") else Strings.get(context, "screen_add_account"),
-                color = c.textPrimary,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-            Text(
-                text = Strings.get(context, "screen_add_account_hint"),
-                color = c.textSecondary,
-                fontSize = 13.sp
-            )
-        }
-    }
-}
 
-private interface DynamicColors {
-    val background: Color
-    val surface: Color
-    val surfaceBorder: Color
-    val textPrimary: Color
-    val textSecondary: Color
-    val textPlaceholder: Color
-    val iconBack: Color
-    val iconBackTint: Color
-    val buttonText: Color
-    val generatorSurface: Color
-    val generatorBorder: Color
-}
+        // Title
+        Text(
+            text = title,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = TextPrimary,
+            letterSpacing = (-0.2).sp,
+            lineHeight = 22.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .align(Alignment.Center)
+                .offset(y = 10.dp)
+        )
 
-private class DarkColorsImpl : DynamicColors {
-    override val background = Color(0xFF111111)
-    override val surface = Color(0xFF1C1C1C)
-    override val surfaceBorder = Color(0xFF2E2E2E)
-    override val textPrimary = Color(0xFFFFFFFF)
-    override val textSecondary = Color(0xFF8E98A3)
-    override val textPlaceholder = Color(0xFF5A6270)
-    override val iconBack = Color(0xFF2E2E2E)
-    override val iconBackTint = Color(0xFF8E98A3)
-    override val buttonText = Color(0xFFFFFFFF)
-    override val generatorSurface = Color(0xFF1A2744)
-    override val generatorBorder = Color(0xFF2D4A8C)
-}
-
-private class LightColorsImpl : DynamicColors {
-    override val background = Color(0xFFFFFFFF)
-    override val surface = Color(0xFFFFFFFF)
-    override val surfaceBorder = Color(0xFFE5E7EB)
-    override val textPrimary = Color(0xFF1A1A1A)
-    override val textSecondary = Color(0xFF8E98A3)
-    override val textPlaceholder = Color(0xFFB8BDC5)
-    override val iconBack = Color(0xFFF1F5F9)
-    override val iconBackTint = Color(0xFF475569)
-    override val buttonText = Color(0xFFFFFFFF)
-    override val generatorSurface = Color(0xFFF0F6FF)
-    override val generatorBorder = Color(0xFF2577FF)
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun CardSection(
-    name: String, onNameChange: (String) -> Unit,
-    subtitle: String, onSubtitleChange: (String) -> Unit,
-    password: String, onPasswordChange: (String) -> Unit,
-    passwordVisible: Boolean, onTogglePasswordVisibility: () -> Unit,
-    onCopyUsername: () -> Unit, onCopyPassword: () -> Unit,
-    onOpenPasswordGenerator: () -> Unit,
-    selectedCategory: String, showCategoryDropdown: Boolean,
-    categories: List<String>,
-    onCategoryDropdownToggle: () -> Unit, onCategorySelect: (String) -> Unit,
-    selectedColor: Color, onColorSelect: (Color) -> Unit,
-    saveError: String?, isFormValid: Boolean, isEditMode: Boolean,
-    context: Context, onSave: () -> Unit,
-    colors: Any
-) {
-    val c = colors as DynamicColors
-    val isDark = isSystemInDarkTheme()
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = c.surface,
-        shadowElevation = if (isDark) 0.dp else 2.dp,
-        border = if (isDark) androidx.compose.foundation.BorderStroke(1.dp, c.surfaceBorder) else null
-    ) {
-        Column(modifier = Modifier.padding(20.dp, 20.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-            FormRow(
-                label = Strings.get(context, "field_account_name"),
-                subLabel = Strings.get(context, "field_account_name_hint"),
-                colors = c
-            ) {
-                CompactTextField(
-                    value = name, onValueChange = onNameChange,
-                    placeholder = Strings.get(context, "field_account_name_hint"),
-                    colors = c
-                )
-            }
-            FormRow(label = Strings.get(context, "field_username"), colors = c) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CompactTextField(
-                        value = subtitle, onValueChange = onSubtitleChange,
-                        placeholder = Strings.get(context, "field_username_hint"),
-                        colors = c, modifier = Modifier.weight(1f)
-                    )
-                    CompactCopyButton(onClick = onCopyUsername, colors = c)
-                }
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                CompactLabel(Strings.get(context, "field_password"), c)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CompactTextField(
-                        value = password, onValueChange = onPasswordChange,
-                        placeholder = Strings.get(context, "password_placeholder"),
-                        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        trailingIcon = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(onClick = onTogglePasswordVisibility, modifier = Modifier.size(28.dp)) {
-                                    Icon(
-                                        imageVector = if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                                        contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                                IconButton(onClick = onCopyPassword, modifier = Modifier.size(28.dp)) {
-                                    Icon(
-                                        imageVector = Icons.Filled.ContentCopy, contentDescription = null,
-                                        tint = Color(0xFF2577FF), modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                            }
-                        },
-                        colors = c, modifier = Modifier.weight(1f)
-                    )
-                }
-                CompactGeneratorButton(onClick = onOpenPasswordGenerator, context = context, colors = c)
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                CompactLabel(Strings.get(context, "field_category"), c)
-                Box {
-                    ExposedDropdownMenuBox(
-                        expanded = showCategoryDropdown,
-                        onExpandedChange = { onCategoryDropdownToggle() }
-                    ) {
-                        OutlinedTextField(
-                            value = selectedCategory, onValueChange = {},
-                            readOnly = true,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .defaultMinSize(minHeight = 30.dp)
-                                .menuAnchor(MenuAnchorType.PrimaryNotEditable),
-                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = showCategoryDropdown) },
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = Color(0xFF2577FF),
-                                unfocusedBorderColor = c.surfaceBorder,
-                                focusedTextColor = c.textPrimary,
-                                unfocusedTextColor = c.textPrimary,
-                                focusedPlaceholderColor = c.textPlaceholder,
-                                unfocusedPlaceholderColor = c.textPlaceholder
-                            ),
-                            shape = RoundedCornerShape(8.dp),
-                            textStyle = LocalTextStyle.current.copy(fontSize = 14.sp, color = c.textPrimary),
-                            singleLine = true
-                        )
-                        ExposedDropdownMenu(
-                            expanded = showCategoryDropdown,
-                            onDismissRequest = { onCategoryDropdownToggle() }
-                        ) {
-                            val textColor = c.textPrimary
-                            categories.forEach { category ->
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            Box(modifier = Modifier.size(7.dp).clip(RoundedCornerShape(2.dp)).background(CategoryManager.getCategoryColor(category)))
-                                            Text(category, fontSize = 14.sp, color = textColor)
-                                        }
-                                    },
-                                    onClick = { onCategorySelect(category) },
-                                    trailingIcon = if (category == selectedCategory) {
-                                        { Icon(Icons.Filled.Check, null, tint = Color(0xFF2577FF), modifier = Modifier.size(16.dp)) }
-                                    } else null
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                CompactLabel(Strings.get(context, "field_color"), c)
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    themeColors.forEach { color ->
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(color)
-                                .then(if (color == selectedColor) Modifier.border(2.dp, Color(0xFF2577FF), CircleShape) else Modifier)
-                                .clickable { onColorSelect(color) },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (color == selectedColor) {
-                                Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(16.dp))
-                            }
-                        }
-                    }
-                }
-            }
-            if (saveError != null) {
-                Text(text = saveError, color = Color(0xFFFF4B4B), fontSize = 12.sp)
-            }
-            Button(
-                onClick = onSave, enabled = isFormValid,
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF2577FF),
-                    disabledContainerColor = Color(0xFF3D4450)
-                )
-            ) {
-                Text(
-                    text = if (isEditMode) Strings.get(context, "action_save_changes") else Strings.get(context, "action_save"),
-                    color = c.buttonText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun CompactLabel(text: String, colors: DynamicColors) {
-    Text(text = text, color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-}
-
-@Composable
-private fun FormRow(
-    label: String,
-    subLabel: String? = null,
-    colors: DynamicColors,
-    content: @Composable () -> Unit
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        CompactLabel(label, colors)
-        if (subLabel != null) {
-            Text(text = subLabel, color = colors.textSecondary, fontSize = 12.sp)
-        }
-        content()
-    }
-}
-
-@Composable
-private fun CompactTextField(
-    value: String, onValueChange: (String) -> Unit, placeholder: String,
-    modifier: Modifier = Modifier,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    trailingIcon: @Composable (() -> Unit)? = null,
-    colors: DynamicColors
-) {
-    Box(modifier = modifier.defaultMinSize(minHeight = 30.dp).wrapContentHeight(Alignment.CenterVertically)) {
-        OutlinedTextField(
-            value = value, onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(text = placeholder, color = colors.textPlaceholder, fontSize = 14.sp) },
-            visualTransformation = visualTransformation,
-            keyboardOptions = keyboardOptions,
-            trailingIcon = trailingIcon,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Color(0xFF2577FF),
-                unfocusedBorderColor = colors.surfaceBorder,
-                cursorColor = Color(0xFF2577FF),
-                focusedTextColor = colors.textPrimary,
-                unfocusedTextColor = colors.textPrimary,
-                focusedPlaceholderColor = colors.textPlaceholder,
-                unfocusedPlaceholderColor = colors.textPlaceholder
-            ),
-            shape = RoundedCornerShape(8.dp),
-            textStyle = LocalTextStyle.current.copy(fontSize = 14.sp, color = colors.textPrimary),
-            singleLine = true
+        // Bottom border
+        HorizontalDivider(
+            modifier = Modifier.align(Alignment.BottomCenter),
+            thickness = 0.5.dp,
+            color = SeparatorColor
         )
     }
 }
 
+// ── Form Input Row (name, username) ──
+//  Padding: 12px top & bottom | Label: 13px/400/#6D6D72, mb 4px
+//  Input: 16px/400/#1C1C1E, transparent bg, no border
+//  Placeholder: 16px/400/#C7C7CD
 @Composable
-private fun CompactCopyButton(onClick: () -> Unit, colors: DynamicColors) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.size(44.dp),
-        shape = RoundedCornerShape(8.dp),
-        color = colors.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, colors.surfaceBorder)
-    ) {
-        Box(contentAlignment = Alignment.Center) {
+private fun FormRow(
+    label: String,
+    value: String,
+    placeholder: String,
+    onValueChange: (String) -> Unit
+) {
+    Column(modifier = Modifier.padding(top = 12.dp, bottom = 12.dp)) {
+        Text(
+            text = label,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Normal,
+            color = TextSecondary,
+            letterSpacing = (-0.1).sp,
+            lineHeight = 18.sp,
+            modifier = Modifier.padding(bottom = 4.dp)
+        )
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            textStyle = TextStyle(
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Normal,
+                color = TextPrimary,
+                letterSpacing = (-0.2).sp,
+                lineHeight = 22.sp
+            ),
+            cursorBrush = SolidColor(LinkBlue),
+            decorationBox = { innerTextField ->
+                Box {
+                    if (value.isEmpty()) {
+                        Text(
+                            text = placeholder,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Normal,
+                            color = TextPlaceholder,
+                            letterSpacing = (-0.2).sp,
+                            lineHeight = 22.sp
+                        )
+                    }
+                    innerTextField()
+                }
+            }
+        )
+    }
+}
+
+// ── Password Section ──
+//  Padding: 12px top, 6px bottom | Eye icon: 24x24 container, 20x20 SVG, #8E8E93
+//  Password generator link: 14px/#007AFF, icon 16x16, margin-top 6px
+@Composable
+private fun PasswordSection(
+    password: String,
+    passwordVisible: Boolean,
+    onPasswordChange: (String) -> Unit,
+    onToggleVisibility: () -> Unit,
+    onOpenGenerator: () -> Unit
+) {
+    Column(modifier = Modifier.padding(top = 12.dp, bottom = 6.dp)) {
+        Text(
+            text = "密码",
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Normal,
+            color = TextSecondary,
+            letterSpacing = (-0.1).sp,
+            lineHeight = 18.sp,
+            modifier = Modifier.padding(bottom = 4.dp)
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            BasicTextField(
+                value = password,
+                onValueChange = onPasswordChange,
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                textStyle = TextStyle(
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Normal,
+                    color = TextPrimary,
+                    letterSpacing = (-0.2).sp,
+                    lineHeight = 22.sp
+                ),
+                cursorBrush = SolidColor(LinkBlue),
+                decorationBox = { innerTextField ->
+                    Box {
+                        if (password.isEmpty()) {
+                            Text(
+                                text = "请输入密码",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Normal,
+                                color = TextPlaceholder,
+                                letterSpacing = (-0.2).sp,
+                                lineHeight = 22.sp
+                            )
+                        }
+                        innerTextField()
+                    }
+                },
+                visualTransformation = if (!passwordVisible)
+                    PasswordVisualTransformation() else VisualTransformation.None
+            )
+
+            // Eye toggle button
+            Spacer(modifier = Modifier.width(8.dp))
+            Box(
+                modifier = Modifier
+                    .size(24.dp)
+                    .clickable(onClick = onToggleVisibility),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (passwordVisible)
+                        Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                    contentDescription = null,
+                    tint = EyeColor,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+
+        // Password generator link
+        Spacer(modifier = Modifier.height(6.dp))
+        Row(
+            modifier = Modifier.clickable(onClick = onOpenGenerator),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             Icon(
-                imageVector = Icons.Filled.ContentCopy, contentDescription = null,
-                tint = Color(0xFF2577FF), modifier = Modifier.size(18.dp)
+                imageVector = PwdGenSvg,
+                contentDescription = null,
+                tint = Color.Unspecified,
+                modifier = Modifier.size(16.dp)
+            )
+            Text(
+                text = "密码生成器",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Normal,
+                color = LinkBlue,
+                letterSpacing = (-0.2).sp,
+                lineHeight = 20.sp
             )
         }
     }
 }
 
+// ── Category Select Row ──
+//  Flex row: label "分类" left, value + arrow right
+//  Padding: 12px top & bottom
 @Composable
-private fun CompactGeneratorButton(onClick: () -> Unit, context: Context, colors: DynamicColors) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().height(40.dp),
-        shape = RoundedCornerShape(8.dp),
-        color = colors.generatorSurface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, colors.generatorBorder)
+private fun CategoryRow(
+    selectedCategory: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-            Icon(
-                imageVector = Icons.Filled.Refresh, contentDescription = null,
-                tint = Color(0xFF2577FF), modifier = Modifier.size(16.dp)
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-                text = Strings.get(context, "action_generate_password"),
-                color = Color(0xFF2577FF), fontSize = 14.sp, fontWeight = FontWeight.Medium
-            )
+        Text(
+            text = "分类",
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Normal,
+            color = TextSecondary,
+            letterSpacing = (-0.1).sp,
+            lineHeight = 18.sp
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        Text(
+            text = selectedCategory,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Normal,
+            color = TextPrimary,
+            letterSpacing = (-0.2).sp,
+            lineHeight = 22.sp
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Icon(
+            imageVector = ChevronSvg,
+            contentDescription = null,
+            tint = Color.Unspecified,
+            modifier = Modifier.size(18.dp)
+        )
+    }
+}
+
+// ── Color Selection Row ──
+//  Label: "颜色" | 6 circles: 32x32, gap 14dp
+//  Selected circle shows white checkmark SVG
+@Composable
+private fun ColorRow(
+    colors: List<Color>,
+    selectedColor: Color,
+    onColorSelected: (Color) -> Unit
+) {
+    Column(modifier = Modifier.padding(top = 12.dp, bottom = 12.dp)) {
+        Text(
+            text = "颜色",
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Normal,
+            color = TextSecondary,
+            letterSpacing = (-0.1).sp,
+            lineHeight = 18.sp,
+            modifier = Modifier.padding(bottom = 10.dp)
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            colors.forEach { color ->
+                val isSelected = color == selectedColor
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(color)
+                        .clickable { onColorSelected(color) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (isSelected) {
+                        Icon(
+                            imageVector = CheckSvg,
+                            contentDescription = null,
+                            tint = Color.Unspecified,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+                }
+            }
         }
+    }
+}
+
+// ── Notes Textarea Row ──
+//  Same font as inputs | min-height: 44px
+@Composable
+private fun NotesRow(
+    value: String,
+    placeholder: String,
+    onValueChange: (String) -> Unit
+) {
+    Column(modifier = Modifier.padding(top = 12.dp, bottom = 12.dp)) {
+        Text(
+            text = "备注",
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Normal,
+            color = TextSecondary,
+            letterSpacing = (-0.1).sp,
+            lineHeight = 18.sp,
+            modifier = Modifier.padding(bottom = 4.dp)
+        )
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 44.dp),
+            textStyle = TextStyle(
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Normal,
+                color = TextPrimary,
+                letterSpacing = (-0.2).sp,
+                lineHeight = 22.sp
+            ),
+            cursorBrush = SolidColor(LinkBlue),
+            decorationBox = { innerTextField ->
+                Box {
+                    if (value.isEmpty()) {
+                        Text(
+                            text = placeholder,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Normal,
+                            color = TextPlaceholder,
+                            letterSpacing = (-0.2).sp,
+                            lineHeight = 22.sp
+                        )
+                    }
+                    innerTextField()
+                }
+            }
+        )
     }
 }
