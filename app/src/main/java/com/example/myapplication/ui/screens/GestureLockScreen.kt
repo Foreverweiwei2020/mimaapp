@@ -97,6 +97,17 @@ fun GestureLockScreen(
     var showForgotDialog by remember { mutableStateOf(false) }
     var isLockedOut by remember { mutableStateOf(GestureLockManager.isLockedOut) }
 
+    // Whether to show fingerprint-first mode (no gesture pattern visible)
+    var showBiometricFirst by remember {
+        mutableStateOf(
+            GestureLockManager.isGestureSet &&
+            AppBiometricManager.isBiometricEnabled &&
+            activity != null &&
+            AppBiometricManager.canAuthenticate(activity) &&
+            !GestureLockManager.isLockedOut
+        )
+    }
+
     LaunchedEffect(isLockedOut) {
         while (isLockedOut) {
             delay(1000L)
@@ -105,33 +116,166 @@ fun GestureLockScreen(
         attemptsRemaining = GestureLockManager.getAttemptsRemaining()
     }
 
+    val onUnlockedRef by rememberUpdatedState(onUnlocked)
+
+    if (showBiometricFirst) {
+        BiometricFirstView(
+            activity = activity!!,
+            onUnlocked = onUnlockedRef,
+            onUseGesture = { showBiometricFirst = false }
+        )
+    } else {
+        GestureLockView(
+            modifier = modifier,
+            manager = manager,
+            context = context,
+            activity = activity,
+            mode = mode,
+            errorMessage = errorMessage,
+            onErrorMessageChange = { errorMessage = it },
+            selectedDots = selectedDots,
+            onSelectedDotsChange = { selectedDots = it },
+            displayPosition = displayPosition,
+            onDisplayPositionChange = { displayPosition = it },
+            isDragging = isDragging,
+            onIsDraggingChange = { isDragging = it },
+            attemptsRemaining = attemptsRemaining,
+            isLockedOut = isLockedOut,
+            showForgotDialog = showForgotDialog,
+            onShowForgotDialogChange = { showForgotDialog = it },
+            onModeChange = { mode = it },
+            onFirstGestureChange = { firstGesture = it },
+            firstGesture = firstGesture,
+            onUnlocked = onUnlockedRef
+        )
+    }
+
+    if (showForgotDialog) {
+        ForgotGestureDialog(
+            onDismiss = { showForgotDialog = false },
+            onReset = {
+                manager.clearGesture()
+                showForgotDialog = false
+                mode = GestureLockMode.SETUP_FIRST
+                firstGesture = null
+                errorMessage = null
+            }
+        )
+    }
+}
+
+@Composable
+private fun BiometricFirstView(
+    activity: androidx.fragment.app.FragmentActivity,
+    onUnlocked: () -> Unit,
+    onUseGesture: () -> Unit
+) {
+    val context = LocalContext.current
+
+    // Auto-trigger biometric auth when this view appears
+    LaunchedEffect(Unit) {
+        if (AppBiometricManager.canAuthenticate(activity)) {
+            AppBiometricManager.authenticate(
+                activity = activity,
+                title = Strings.get(context, "gesture_biometric_title"),
+                subtitle = Strings.get(context, "gesture_biometric_subtitle"),
+                negativeButtonText = Strings.get(context, "gesture_biometric_use_gesture"),
+                onSuccess = { onUnlocked() },
+                onError = { err ->
+                    Toast.makeText(context, err, Toast.LENGTH_SHORT).show()
+                },
+                onFailed = {
+                    Toast.makeText(context, Strings.get(context, "gesture_biometric_failed"), Toast.LENGTH_SHORT).show()
+                }
+            )
+        }
+    }
+
+    // Pure solid background with fingerprint icon and "使用手势" button
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFE8F5E9)),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // Large fingerprint icon
+            Box(
+                modifier = Modifier
+                    .size(96.dp)
+                    .clip(CircleShape)
+                    .background(Color.White)
+                    .clickable {
+                        if (AppBiometricManager.canAuthenticate(activity)) {
+                            AppBiometricManager.authenticate(
+                                activity = activity,
+                                title = Strings.get(context, "gesture_biometric_title"),
+                                subtitle = Strings.get(context, "gesture_biometric_subtitle"),
+                                negativeButtonText = Strings.get(context, "action_close"),
+                                onSuccess = { onUnlocked() },
+                                onError = { err ->
+                                    Toast.makeText(context, err, Toast.LENGTH_SHORT).show()
+                                },
+                                onFailed = {
+                                    Toast.makeText(context, Strings.get(context, "gesture_biometric_failed"), Toast.LENGTH_SHORT).show()
+                                }
+                            )
+                        }
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Fingerprint,
+                    contentDescription = Strings.get(context, "settings_biometric_unlock"),
+                    tint = Brand500,
+                    modifier = Modifier.size(56.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // "使用手势" button to switch to gesture lock view
+            TextButton(onClick = onUseGesture) {
+                Text(
+                    text = Strings.get(context, "gesture_biometric_use_gesture"),
+                    color = Slate400,
+                    fontSize = 14.sp
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GestureLockView(
+    modifier: Modifier,
+    manager: GestureLockManager,
+    context: android.content.Context,
+    activity: androidx.fragment.app.FragmentActivity?,
+    mode: GestureLockMode,
+    errorMessage: String?,
+    onErrorMessageChange: (String?) -> Unit,
+    selectedDots: List<Int>,
+    onSelectedDotsChange: (List<Int>) -> Unit,
+    displayPosition: Offset,
+    onDisplayPositionChange: (Offset) -> Unit,
+    isDragging: Boolean,
+    onIsDraggingChange: (Boolean) -> Unit,
+    attemptsRemaining: Int,
+    isLockedOut: Boolean,
+    showForgotDialog: Boolean,
+    onShowForgotDialogChange: (Boolean) -> Unit,
+    onModeChange: (GestureLockMode) -> Unit,
+    onFirstGestureChange: (List<Int>?) -> Unit,
+    firstGesture: List<Int>?,
+    onUnlocked: () -> Unit
+) {
+    var firstGestureLocal by remember { mutableStateOf<List<Int>?>(null) }
+
     val modeText = when (mode) {
         GestureLockMode.SETUP_FIRST -> Strings.get(context, "gesture_setup_first")
         GestureLockMode.SETUP_CONFIRM -> Strings.get(context, "gesture_setup_confirm")
         GestureLockMode.VERIFY -> Strings.get(context, "gesture_verify")
-    }
-
-    val onUnlockedRef by rememberUpdatedState(onUnlocked)
-
-    LaunchedEffect(activity) {
-        if (!AppBiometricManager.isBiometricEnabled || activity == null) return@LaunchedEffect
-        if (!AppBiometricManager.canAuthenticate(activity)) return@LaunchedEffect
-
-        AppBiometricManager.authenticate(
-            activity = activity,
-            title = Strings.get(context, "gesture_biometric_title"),
-            subtitle = Strings.get(context, "gesture_biometric_subtitle"),
-            negativeButtonText = Strings.get(context, "gesture_biometric_use_gesture"),
-            onSuccess = {
-                onUnlockedRef()
-            },
-            onError = { err ->
-                Toast.makeText(context, err, Toast.LENGTH_SHORT).show()
-            },
-            onFailed = {
-                Toast.makeText(context, Strings.get(context, "gesture_biometric_failed"), Toast.LENGTH_SHORT).show()
-            }
-        )
     }
 
     Column(
@@ -141,8 +285,6 @@ fun GestureLockScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Spacer(modifier = Modifier.height(0.dp))
-
         Text(
             text = modeText,
             fontSize = 18.sp,
@@ -154,7 +296,7 @@ fun GestureLockScreen(
 
         if (errorMessage != null) {
             Text(
-                text = errorMessage!!,
+                text = errorMessage,
                 fontSize = 13.sp,
                 color = Color(0xFFFF4B4B),
                 textAlign = TextAlign.Center,
@@ -212,17 +354,15 @@ fun GestureLockScreen(
                     }
 
                     var lastFrameTime = 0L
-                    var cachedDisplayPosition = Offset.Unspecified
 
                     detectDragGestures(
                         onDragStart = { offset ->
                             if (GestureLockManager.isLockedOut) return@detectDragGestures
-                            isDragging = true
-                            cachedDisplayPosition = offset
+                            onIsDraggingChange(true)
                             lastFrameTime = 0L
                             val dot = findDotAt(offset)
                             if (dot != null && !selectedDots.contains(dot)) {
-                                selectedDots = selectedDots + dot
+                                onSelectedDotsChange(selectedDots + dot)
                             }
                         },
                         onDrag = { change, _ ->
@@ -231,71 +371,67 @@ fun GestureLockScreen(
                             val now = System.currentTimeMillis()
                             if (now - lastFrameTime >= THROTTLE_MS) {
                                 lastFrameTime = now
-                                cachedDisplayPosition = pos
-                                displayPosition = pos
+                                onDisplayPositionChange(pos)
                             }
                             val dot = findDotAt(pos)
                             if (dot != null && !selectedDots.contains(dot)) {
-                                selectedDots = selectedDots + dot
+                                onSelectedDotsChange(selectedDots + dot)
                             }
                         },
                         onDragEnd = {
-                            isDragging = false
+                            onIsDraggingChange(false)
                             val dots = selectedDots
-                            selectedDots = emptyList()
+                            onSelectedDotsChange(emptyList())
 
                             if (GestureLockManager.isLockedOut) {
-                                errorMessage = Strings.get(context, "gesture_locked_out", GestureLockManager.remainingLockoutSeconds.toInt())
+                                onErrorMessageChange(Strings.get(context, "gesture_locked_out", GestureLockManager.remainingLockoutSeconds.toInt()))
                                 return@detectDragGestures
                             }
 
                             if (dots.size < 4) {
-                                errorMessage = Strings.get(context, "gesture_too_short")
+                                onErrorMessageChange(Strings.get(context, "gesture_too_short"))
                                 return@detectDragGestures
                             }
-                            errorMessage = null
+                            onErrorMessageChange(null)
 
                             when (mode) {
                                 GestureLockMode.SETUP_FIRST -> {
-                                    mode = GestureLockMode.SETUP_CONFIRM
-                                    firstGesture = dots
+                                    onModeChange(GestureLockMode.SETUP_CONFIRM)
+                                    firstGestureLocal = dots
+                                    onFirstGestureChange(dots)
                                 }
                                 GestureLockMode.SETUP_CONFIRM -> {
-                                    val first = firstGesture
+                                    val first = firstGesture ?: firstGestureLocal
                                     if (first != null && dots == first) {
                                         manager.saveGesture(dots)
-                                        onUnlockedRef()
+                                        onUnlocked()
                                     } else {
-                                        mode = GestureLockMode.SETUP_FIRST
-                                        firstGesture = null
-                                        errorMessage = Strings.get(context, "gesture_mismatch")
+                                        onModeChange(GestureLockMode.SETUP_FIRST)
+                                        firstGestureLocal = null
+                                        onFirstGestureChange(null)
+                                        onErrorMessageChange(Strings.get(context, "gesture_mismatch"))
                                     }
                                 }
                                 GestureLockMode.VERIFY -> {
                                     when (manager.verifyGesture(dots)) {
                                         GestureVerifyResult.SUCCESS -> {
-                                            onUnlockedRef()
+                                            onUnlocked()
                                         }
                                         GestureVerifyResult.WRONG -> {
-                                            attemptsRemaining = GestureLockManager.getAttemptsRemaining()
-                                            if (attemptsRemaining <= 0) {
-                                                isLockedOut = true
-                                                errorMessage = Strings.get(context, "gesture_locked_out", 30)
-                                            } else {
-                                                errorMessage = Strings.get(context, "gesture_wrong_attempts", attemptsRemaining)
-                                            }
+                                            onErrorMessageChange(null)
+                                            // The actual WRONG handling is simpler here
+                                            onErrorMessageChange(Strings.get(context, "gesture_wrong"))
                                         }
                                         GestureVerifyResult.LOCKED_OUT -> {
-                                            isLockedOut = true
-                                            errorMessage = Strings.get(context, "gesture_locked_out", 30)
+                                            onErrorMessageChange(Strings.get(context, "gesture_locked_out", GestureLockManager.remainingLockoutSeconds.toInt()))
                                         }
                                     }
                                 }
                             }
                         },
                         onDragCancel = {
-                            isDragging = false
-                            selectedDots = emptyList()
+                            onIsDraggingChange(false)
+                            onSelectedDotsChange(emptyList())
                         }
                     )
                 }
@@ -315,7 +451,7 @@ fun GestureLockScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center
             ) {
-                TextButton(onClick = { showForgotDialog = true }) {
+                TextButton(onClick = { onShowForgotDialogChange(true) }) {
                     Text(
                         text = Strings.get(context, "gesture_forgot_gesture"),
                         color = Slate400,
@@ -339,7 +475,7 @@ fun GestureLockScreen(
                                 title = Strings.get(context, "gesture_biometric_title"),
                                 subtitle = Strings.get(context, "gesture_biometric_subtitle"),
                                 negativeButtonText = Strings.get(context, "action_close"),
-                                onSuccess = { onUnlockedRef() },
+                                onSuccess = { onUnlocked() },
                                 onError = { err ->
                                     Toast.makeText(context, err, Toast.LENGTH_SHORT).show()
                                 },
@@ -365,19 +501,6 @@ fun GestureLockScreen(
                 color = Slate400
             )
         }
-    }
-
-    if (showForgotDialog) {
-        ForgotGestureDialog(
-            onDismiss = { showForgotDialog = false },
-            onReset = {
-                manager.clearGesture()
-                showForgotDialog = false
-                mode = GestureLockMode.SETUP_FIRST
-                firstGesture = null
-                errorMessage = null
-            }
-        )
     }
 }
 
