@@ -175,20 +175,7 @@ object ImportManager {
             )
         }
 
-        if (colorValue == 0 && !obj.has("colorValue")) {
-        } else if (colorValue < Int.MIN_VALUE || colorValue > Int.MAX_VALUE) {
-            return ParseResult.Invalid(
-                ValidationError(index, "第 ${index + 1} 条：字段 'colorValue' 值无效")
-            )
-        }
-
-        val color = try {
-            colorValue
-        } catch (e: Exception) {
-            return ParseResult.Invalid(
-                ValidationError(index, "第 ${index + 1} 条：字段 'colorValue' 无法解析为颜色值")
-            )
-        }
+        val color = colorValue
 
         return ParseResult.Success(
             name = name,

@@ -22,7 +22,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.RemoveRedEye
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -42,7 +42,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import com.example.myapplication.data.Account
+import com.example.myapplication.Strings
 
 private val CardShape = RoundedCornerShape(16.dp)
 private val ActionButtonBgColor = Color(0xFFF3F7FE)
@@ -88,6 +90,7 @@ fun AccountCard(
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -159,7 +162,7 @@ fun AccountCard(
             Spacer(modifier = Modifier.width(8.dp))
 
             if (showDelete) {
-                DeleteButton(onClick = onDeleteClick, deleteText = "删除")
+                DeleteButton(onClick = onDeleteClick, deleteText = Strings.get(context, "action_delete"))
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     UpdateDateBadge(updatedAt = account.updatedAt)
@@ -282,6 +285,7 @@ private fun ActionButtonsRow(
     onEditClick: ((Account) -> Unit)?,
     onFavoriteClick: ((Account) -> Unit)? = null
 ) {
+    val context = LocalContext.current
     Row(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -296,13 +300,21 @@ private fun ActionButtonsRow(
                 }
             },
             icon = Icons.Filled.ContentCopy,
-            contentDescription = if (showPassword) "复制密码" else "复制账号"
+            contentDescription = if (showPassword) {
+                Strings.get(context, "action_copy_password")
+            } else {
+                Strings.get(context, "action_copy_account")
+            }
         )
         if (onFavoriteClick != null) {
             ActionButton(
                 onClick = { onFavoriteClick?.invoke(account) },
                 icon = if (account.favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                contentDescription = if (account.favorite) "取消收藏" else "收藏",
+                contentDescription = if (account.favorite) {
+                    Strings.get(context, "action_unfavorite")
+                } else {
+                    Strings.get(context, "action_favorite")
+                },
                 tintColor = if (account.favorite) Color(0xFFFF4B4B) else null
             )
         }
@@ -310,14 +322,14 @@ private fun ActionButtonsRow(
             ActionButton(
                 onClick = { onEditClick?.invoke(account) },
                 icon = Icons.Filled.Edit,
-                contentDescription = "编辑"
+                contentDescription = Strings.get(context, "action_edit")
             )
         }
         if (onViewClick != null) {
             ActionButton(
                 onClick = { onViewClick?.invoke(account) },
-                icon = Icons.Filled.RemoveRedEye,
-                contentDescription = "查看密码"
+                icon = Icons.Filled.Visibility,
+                contentDescription = Strings.get(context, "action_view_password")
             )
         }
     }

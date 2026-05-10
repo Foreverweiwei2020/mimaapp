@@ -14,7 +14,7 @@ private const val KEY_FAILED_ATTEMPTS = "failed_attempts"
 private const val KEY_LOCKOUT_UNTIL = "lockout_until"
 private const val KEY_LAST_FAILED_TIME = "last_failed_time"
 
-private const val MAX_FAILED_ATTEMPTS = 5
+private const val MAX_FAILED_ATTEMPTS = 3
 private const val LOCKOUT_DURATION_MS = 30 * 1000L
 
 object GestureLockManager {

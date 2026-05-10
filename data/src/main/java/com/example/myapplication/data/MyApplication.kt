@@ -13,6 +13,7 @@ class MyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         setInstance(this)
+        AppLogger.init(this, enableFileLogging = true)
         GestureLockManager.init(this)
         DatabaseKeyManager.init(this)
         DatabaseProvider.init(this)
@@ -28,7 +29,6 @@ class MyApplication : Application() {
             AutoBackupScheduler.scheduleAutoBackup(this, BackupManager.backupIntervalHours)
         }
 
-        AppLogger.init(this, enableFileLogging = true)
         setupGlobalExceptionHandler()
     }
 

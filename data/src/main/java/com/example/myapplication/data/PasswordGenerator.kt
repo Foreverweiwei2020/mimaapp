@@ -40,8 +40,6 @@ object PasswordGenerator {
         "p@ssw0rd", "p@ssword", "passw0rd!", "Password1", "Password123"
     )
 
-    private val commonWeakPasswordsLower = commonWeakPasswords.map { it }.toSet()
-
     private val sequentialPatterns = listOf(
         "012", "123", "234", "345", "456", "567", "678", "789",
         "987", "876", "765", "654", "543", "432", "321", "210",
@@ -91,7 +89,7 @@ object PasswordGenerator {
 
         val lower = password.lowercase()
 
-        if (lower in commonWeakPasswordsLower) return PasswordStrength.WEAK
+        if (lower in commonWeakPasswords) return PasswordStrength.WEAK
 
         if (lower.length >= 4) {
             val containsSequential = sequentialPatternSet.any { pattern ->

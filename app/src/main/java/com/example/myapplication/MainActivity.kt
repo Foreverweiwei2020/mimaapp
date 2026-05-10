@@ -90,6 +90,16 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        // App comes to foreground → lock if gesture is set and user had unlocked
+        if (GestureLockManager.isGestureSet && GestureLockManager.hasUnlockedThisSession) {
+            GestureLockManager.setLocked()
+            GestureLockManager.resetUnlockState()
+            resumeTrigger.value = 0
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleIntent(intent)
@@ -145,6 +155,7 @@ fun AppNavigation(initialDeepLinkUri: Uri? = null) {
             GestureLockScreen(
                 manager = GestureLockManager,
                 onUnlocked = {
+                    GestureLockManager.setUnlocked()
                     resumeTrigger.value = 1
                     initialDeepLinkUri?.let { uri ->
                         handleUri(uri)

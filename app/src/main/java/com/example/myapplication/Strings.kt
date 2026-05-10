@@ -48,9 +48,16 @@ object Strings {
             "toast_account_updated" -> R.string.toast_account_updated
             "password_placeholder" -> R.string.password_placeholder
             "action_copy" -> R.string.action_copy
+            "action_copy_account" -> R.string.action_copy_account
+            "action_copy_password" -> R.string.action_copy_password
             "action_view" -> R.string.action_view
+            "action_view_password" -> R.string.action_view_password
             "action_edit" -> R.string.action_edit
             "action_delete" -> R.string.action_delete
+            "action_favorite" -> R.string.action_favorite
+            "action_unfavorite" -> R.string.action_unfavorite
+            "action_collapse" -> R.string.action_collapse
+            "action_expand" -> R.string.action_expand
             "toast_copied_username" -> R.string.toast_copied_username
             "toast_copied_password" -> R.string.toast_copied_password
             "toast_password_copied_confirm" -> R.string.toast_password_copied_confirm
@@ -120,6 +127,12 @@ object Strings {
             "gesture_mismatch" -> R.string.gesture_mismatch
             "gesture_wrong" -> R.string.gesture_wrong
             "gesture_wrong_attempts" -> R.string.gesture_wrong_attempts
+            "gesture_attempts_remaining" -> R.string.gesture_attempts_remaining
+            "gesture_locked_out" -> R.string.gesture_locked_out
+            "gesture_forgot_gesture" -> R.string.gesture_forgot_gesture
+            "gesture_forgot_dialog_title" -> R.string.gesture_forgot_dialog_title
+            "gesture_forgot_dialog_message" -> R.string.gesture_forgot_dialog_message
+            "gesture_forgot_reset" -> R.string.gesture_forgot_reset
             "action_use_biometric" -> R.string.action_use_biometric
             "dialog_export_success_title" -> R.string.dialog_export_success_title
             "dialog_export_success_message" -> R.string.dialog_export_success_message

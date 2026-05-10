@@ -137,6 +137,7 @@ private fun ExpandButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     Box(
         modifier = modifier
             .size(40.dp)
@@ -146,7 +147,11 @@ private fun ExpandButton(
     ) {
         Icon(
             imageVector = Icons.Filled.ExpandMore,
-            contentDescription = if (isExpanded) "收起" else "展开",
+            contentDescription = if (isExpanded) {
+                Strings.get(context, "action_collapse")
+            } else {
+                Strings.get(context, "action_expand")
+            },
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .align(Alignment.Center)

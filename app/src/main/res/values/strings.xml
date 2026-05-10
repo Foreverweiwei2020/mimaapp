@@ -52,9 +52,16 @@
     <!-- Account Card -->
     <string name="password_placeholder">*******</string>
     <string name="action_copy">复制</string>
+    <string name="action_copy_account">复制账号</string>
+    <string name="action_copy_password">复制密码</string>
     <string name="action_view">查看</string>
+    <string name="action_view_password">查看密码</string>
     <string name="action_edit">编辑</string>
     <string name="action_delete">删除</string>
+    <string name="action_favorite">收藏</string>
+    <string name="action_unfavorite">取消收藏</string>
+    <string name="action_collapse">收起</string>
+    <string name="action_expand">展开</string>
     <string name="suggested_category_social">社交</string>
     <string name="suggested_category_finance">金融</string>
     <string name="suggested_category_work">工作</string>
@@ -132,10 +139,10 @@
     <string name="gesture_biometric_failed">生物认证失败，请使用手势密码</string>
     <string name="gesture_too_short">手势点太少，请至少连接4个点</string>
     <string name="gesture_mismatch">两次手势不一致，请重新绘制</string>
-    <string name="gesture_wrong">手势错误，请重试</string>
-    <string name="gesture_wrong_attempts">手势错误，剩余 %d 次尝试机会</string>
-    <string name="gesture_attempts_remaining">剩余 %d 次尝试机会</string>
-    <string name="gesture_locked_out">连续失败次数过多，请等待 %d 秒后再试</string>
+    <string name="gesture_wrong">手势错误，请重新绘制</string>
+    <string name="gesture_wrong_attempts">手势错误，还剩 %d 次机会</string>
+    <string name="gesture_attempts_remaining">还剩 %d 次机会</string>
+    <string name="gesture_locked_out">错误次数过多，请 %d 秒后重试</string>
     <string name="gesture_forgot_gesture">忘记手势密码？</string>
     <string name="gesture_forgot_dialog_title">忘记手势密码</string>
     <string name="gesture_forgot_dialog_message">重置将清除当前手势密码，您需要重新设置。这不会删除您的账号数据。</string>

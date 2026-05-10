@@ -113,6 +113,7 @@ fun GestureLockScreen(
             delay(1000L)
             isLockedOut = GestureLockManager.isLockedOut
         }
+        GestureLockManager.resetFailedAttempts()
         attemptsRemaining = GestureLockManager.getAttemptsRemaining()
     }
 
@@ -179,10 +180,11 @@ private fun BiometricFirstView(
                 activity = activity,
                 title = Strings.get(context, "gesture_biometric_title"),
                 subtitle = Strings.get(context, "gesture_biometric_subtitle"),
-                negativeButtonText = Strings.get(context, "gesture_biometric_use_gesture"),
+                negativeButtonText = Strings.get(context, "action_close"),
                 onSuccess = { onUnlocked() },
-                onError = { err ->
-                    Toast.makeText(context, err, Toast.LENGTH_SHORT).show()
+                onError = {
+                    // Biometric dialog dismissed (user tapped close/back) → switch to gesture
+                    onUseGesture()
                 },
                 onFailed = {
                     Toast.makeText(context, Strings.get(context, "gesture_biometric_failed"), Toast.LENGTH_SHORT).show()
@@ -213,8 +215,8 @@ private fun BiometricFirstView(
                                 subtitle = Strings.get(context, "gesture_biometric_subtitle"),
                                 negativeButtonText = Strings.get(context, "action_close"),
                                 onSuccess = { onUnlocked() },
-                                onError = { err ->
-                                    Toast.makeText(context, err, Toast.LENGTH_SHORT).show()
+                                onError = {
+                                    onUseGesture()
                                 },
                                 onFailed = {
                                     Toast.makeText(context, Strings.get(context, "gesture_biometric_failed"), Toast.LENGTH_SHORT).show()
@@ -292,6 +294,19 @@ private fun GestureLockView(
             color = Slate600
         )
 
+        val currentSelectedDots by rememberUpdatedState(selectedDots)
+        val currentOnSelectedDotsChange by rememberUpdatedState(onSelectedDotsChange)
+        val currentOnDisplayPositionChange by rememberUpdatedState(onDisplayPositionChange)
+        val currentOnIsDraggingChange by rememberUpdatedState(onIsDraggingChange)
+        val currentOnErrorMessageChange by rememberUpdatedState(onErrorMessageChange)
+        val currentOnModeChange by rememberUpdatedState(onModeChange)
+        val currentOnFirstGestureChange by rememberUpdatedState(onFirstGestureChange)
+        val currentFirstGesture by rememberUpdatedState(firstGesture)
+        val currentMode by rememberUpdatedState(mode)
+        val currentContext by rememberUpdatedState(context)
+        val currentManager by rememberUpdatedState(manager)
+        val currentOnUnlocked by rememberUpdatedState(onUnlocked)
+
         Spacer(modifier = Modifier.height(12.dp))
 
         if (errorMessage != null) {
@@ -358,11 +373,11 @@ private fun GestureLockView(
                     detectDragGestures(
                         onDragStart = { offset ->
                             if (GestureLockManager.isLockedOut) return@detectDragGestures
-                            onIsDraggingChange(true)
+                            currentOnIsDraggingChange(true)
                             lastFrameTime = 0L
                             val dot = findDotAt(offset)
-                            if (dot != null && !selectedDots.contains(dot)) {
-                                onSelectedDotsChange(selectedDots + dot)
+                            if (dot != null && !currentSelectedDots.contains(dot)) {
+                                currentOnSelectedDotsChange(currentSelectedDots + dot)
                             }
                         },
                         onDrag = { change, _ ->
@@ -371,67 +386,71 @@ private fun GestureLockView(
                             val now = System.currentTimeMillis()
                             if (now - lastFrameTime >= THROTTLE_MS) {
                                 lastFrameTime = now
-                                onDisplayPositionChange(pos)
+                                currentOnDisplayPositionChange(pos)
                             }
                             val dot = findDotAt(pos)
-                            if (dot != null && !selectedDots.contains(dot)) {
-                                onSelectedDotsChange(selectedDots + dot)
+                            if (dot != null && !currentSelectedDots.contains(dot)) {
+                                currentOnSelectedDotsChange(currentSelectedDots + dot)
                             }
                         },
                         onDragEnd = {
-                            onIsDraggingChange(false)
-                            val dots = selectedDots
-                            onSelectedDotsChange(emptyList())
+                            currentOnIsDraggingChange(false)
+                            val dots = currentSelectedDots
+                            currentOnSelectedDotsChange(emptyList())
 
                             if (GestureLockManager.isLockedOut) {
-                                onErrorMessageChange(Strings.get(context, "gesture_locked_out", GestureLockManager.remainingLockoutSeconds.toInt()))
+                                currentOnErrorMessageChange(Strings.get(currentContext, "gesture_locked_out", GestureLockManager.remainingLockoutSeconds.toInt()))
                                 return@detectDragGestures
                             }
 
                             if (dots.size < 4) {
-                                onErrorMessageChange(Strings.get(context, "gesture_too_short"))
+                                currentOnErrorMessageChange(Strings.get(currentContext, "gesture_too_short"))
                                 return@detectDragGestures
                             }
-                            onErrorMessageChange(null)
+                            currentOnErrorMessageChange(null)
 
-                            when (mode) {
+                            when (currentMode) {
                                 GestureLockMode.SETUP_FIRST -> {
-                                    onModeChange(GestureLockMode.SETUP_CONFIRM)
+                                    currentOnModeChange(GestureLockMode.SETUP_CONFIRM)
                                     firstGestureLocal = dots
-                                    onFirstGestureChange(dots)
+                                    currentOnFirstGestureChange(dots)
                                 }
                                 GestureLockMode.SETUP_CONFIRM -> {
-                                    val first = firstGesture ?: firstGestureLocal
+                                    val first = currentFirstGesture ?: firstGestureLocal
                                     if (first != null && dots == first) {
-                                        manager.saveGesture(dots)
-                                        onUnlocked()
+                                        currentManager.saveGesture(dots)
+                                        currentOnUnlocked()
                                     } else {
-                                        onModeChange(GestureLockMode.SETUP_FIRST)
+                                        currentOnModeChange(GestureLockMode.SETUP_FIRST)
                                         firstGestureLocal = null
-                                        onFirstGestureChange(null)
-                                        onErrorMessageChange(Strings.get(context, "gesture_mismatch"))
+                                        currentOnFirstGestureChange(null)
+                                        currentOnErrorMessageChange(Strings.get(currentContext, "gesture_mismatch"))
                                     }
                                 }
                                 GestureLockMode.VERIFY -> {
-                                    when (manager.verifyGesture(dots)) {
+                                    when (currentManager.verifyGesture(dots)) {
                                         GestureVerifyResult.SUCCESS -> {
-                                            onUnlocked()
+                                            currentOnUnlocked()
                                         }
                                         GestureVerifyResult.WRONG -> {
-                                            onErrorMessageChange(null)
-                                            // The actual WRONG handling is simpler here
-                                            onErrorMessageChange(Strings.get(context, "gesture_wrong"))
+                                            currentOnErrorMessageChange(null)
+                                            val remaining = GestureLockManager.getAttemptsRemaining()
+                                            if (remaining > 0) {
+                                                currentOnErrorMessageChange(Strings.get(currentContext, "gesture_wrong_attempts", remaining))
+                                            } else {
+                                                currentOnErrorMessageChange(Strings.get(currentContext, "gesture_wrong"))
+                                            }
                                         }
                                         GestureVerifyResult.LOCKED_OUT -> {
-                                            onErrorMessageChange(Strings.get(context, "gesture_locked_out", GestureLockManager.remainingLockoutSeconds.toInt()))
+                                            currentOnErrorMessageChange(Strings.get(currentContext, "gesture_locked_out", GestureLockManager.remainingLockoutSeconds.toInt()))
                                         }
                                     }
                                 }
                             }
                         },
                         onDragCancel = {
-                            onIsDraggingChange(false)
-                            onSelectedDotsChange(emptyList())
+                            currentOnIsDraggingChange(false)
+                            currentOnSelectedDotsChange(emptyList())
                         }
                     )
                 }

@@ -336,8 +336,10 @@ fun PasswordManagerScreen(
             }
     }
 
-    val filteredAccounts = remember(accounts, debouncedQuery, selectedCategory) {
-        accounts.filter { matchesFilter(it, debouncedQuery, selectedCategory) }
+    val filteredAccounts by remember {
+        derivedStateOf {
+            accounts.filter { matchesFilter(it, debouncedQuery, selectedCategory) }
+        }
     }
     val displayedAccounts = remember(filteredAccounts, visibleItemCount) {
         filteredAccounts.asReversed().take(visibleItemCount.coerceAtMost(filteredAccounts.size))

@@ -5,8 +5,10 @@ import android.content.SharedPreferences
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileWriter
@@ -31,6 +33,7 @@ object AppLogger {
 
     private val loggerScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val writeQueue = ConcurrentLinkedQueue<String>()
+    private var writerJob: Job? = null
 
     private var contextRef: Context? = null
 
@@ -157,8 +160,9 @@ object AppLogger {
     private const val MAX_WRITE_TIME_MS = 2000L
 
     private fun startBatchWriter() {
-        loggerScope.launch {
-            while (true) {
+        if (writerJob?.isActive == true) return
+        writerJob = loggerScope.launch {
+            while (isActive) {
                 delay(FLUSH_INTERVAL_MS)
                 try {
                     drainQueueBatched()
@@ -167,6 +171,17 @@ object AppLogger {
                 }
             }
         }
+    }
+
+    /**
+     * 停止后台写入协程，并在退出前排空队列。
+     * 适合在 Application.onTrimMemory() 或组件销毁时调用。
+     */
+    fun shutdown() {
+        writerJob?.cancel()
+        writerJob = null
+        // 最终排空队列，确保剩余日志写入文件
+        drainQueueBatched()
     }
 
     private fun drainQueueBatched() {

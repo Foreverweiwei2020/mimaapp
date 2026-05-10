@@ -8,9 +8,12 @@ import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.retry
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
@@ -48,17 +51,19 @@ object AccountManager {
 
     private fun observeAccounts() {
         managerScope.launch {
-            while (true) {
-                try {
-                    database.accountDao().getAllAccounts().collect { entities ->
-                        _accounts.value = entities.map { it.toAccount() }
-                    }
-                    break
-                } catch (e: Exception) {
-                    AppLogger.e("AccountManager: Flow collection failed, retrying in 5s", e)
-                    kotlinx.coroutines.delay(5000)
+            database.accountDao().getAllAccounts()
+                .retry(3) { cause ->
+                    AppLogger.e("AccountManager: Flow collection failed, retrying in 5s", cause)
+                    delay(5000)
+                    true
                 }
-            }
+                .catch {
+                    AppLogger.e("AccountManager: Flow collection failed permanently", it)
+                    emit(emptyList())
+                }
+                .collect { entities ->
+                    _accounts.value = entities.map { it.toAccount() }
+                }
         }
     }
 
