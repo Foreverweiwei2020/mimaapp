@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.retry
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -92,37 +91,6 @@ object AccountManager {
         } catch (e: Exception) {
             AppLogger.e("AccountManager: addAccount failed", e)
             false
-        }
-    }
-
-    suspend fun insertAccountDirect(
-        name: String,
-        subtitle: String,
-        password: String,
-        notes: String,
-        color: Color,
-        category: String,
-        faviconUrl: String? = null,
-        updatedAt: Long = System.currentTimeMillis()
-    ) {
-        database.accountDao().insertAccount(
-            AccountEntity(
-                name = name,
-                subtitle = subtitle,
-                password = password,
-                notes = notes,
-                colorValue = color.value.toInt(),
-                initial = name.firstOrNull()?.toString() ?: "?",
-                category = category,
-                faviconUrl = faviconUrl ?: FaviconManager.getFaviconUrl(subtitle),
-                updatedAt = updatedAt
-            )
-        )
-    }
-
-    fun deleteAccount(account: Account) {
-        managerScope.launch {
-            database.accountDao().deleteAccount(account.toEntity())
         }
     }
 
@@ -209,39 +177,6 @@ object AccountManager {
 
             database.accountDao().replaceAllAccounts(mergedList)
         }
-    }
-
-    private suspend fun getAllAccountsOnce(): List<AccountEntity> {
-        return withContext(Dispatchers.IO) {
-            database.accountDao().getAllAccountsOnce()
-        }
-    }
-
-    suspend fun updateAccountFromRepository(
-        id: Int,
-        name: String,
-        subtitle: String,
-        password: String,
-        notes: String,
-        color: Color,
-        category: String,
-        oldInitial: String,
-        updatedAt: Long
-    ) {
-        database.accountDao().insertAccount(
-            AccountEntity(
-                id = id,
-                name = name,
-                subtitle = subtitle,
-                password = password,
-                notes = notes,
-                colorValue = color.value.toInt(),
-                initial = name.firstOrNull()?.toString() ?: oldInitial,
-                category = category,
-                faviconUrl = FaviconManager.getFaviconUrl(subtitle),
-                updatedAt = updatedAt
-            )
-        )
     }
 
     suspend fun renameAccountsCategory(oldCategory: String, newCategory: String) {

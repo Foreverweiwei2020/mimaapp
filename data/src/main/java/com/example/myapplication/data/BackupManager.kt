@@ -422,33 +422,6 @@ object BackupManager {
             AppLogger.d("BackupManager: plain JSON parsing failed: ${e.message}")
         }
 
-        // 尝试作为ZIP压缩的未加密JSON解析
-        try {
-            val baos = java.io.ByteArrayOutputStream()
-            ZipInputStream(java.io.ByteArrayInputStream(data)).use { zis ->
-                var entry = zis.nextEntry
-                while (entry != null) {
-                    if (!entry.isDirectory) {
-                        zis.copyTo(baos)
-                    }
-                    zis.closeEntry()
-                    entry = zis.nextEntry
-                }
-            }
-            val content = baos.toString(Charsets.UTF_8.name()).trim()
-            if (content.isNotEmpty() && (content.startsWith("{") || content.startsWith("["))) {
-                if (content.startsWith("{")) {
-                    JSONObject(content)
-                } else {
-                    JSONArray(content)
-                }
-                AppLogger.d("BackupManager: detected unencrypted JSON backup format (ZIP compressed)")
-                return content
-            }
-        } catch (e: Exception) {
-            AppLogger.d("BackupManager: ZIP JSON parsing failed: ${e.message}")
-        }
-
         // 尝试作为 ExportManager 加密格式解析 (salt:iv:ciphertext)
         try {
             val content = String(data, Charsets.UTF_8).trim()

@@ -10,11 +10,9 @@ object AccountColors {
     val AccountRedDeep = Color(0xFFEA4335)
     val AccountNavy   = Color(0xFF1677FF)
     val AccountDark   = Color(0xFF000000)
-    val Brand500      = Color(0xFF3B82F6)
-    val Brand600      = Color(0xFF2563EB)
 
     val All = listOf(
-        Color(0xFF1677FF), Color(0xFF07C160), Color(0xFF24292F), Color(0xFFE2231A),
-        Color(0xFFFF5000), Color(0xFFEA4335), Color(0xFF1677FF), Color(0xFF000000)
+        AccountNavy, AccountGreen, AccountBlack, AccountRed,
+        AccountOrange, AccountRedDeep, Color(0xFF9955DD), Color(0xFFA8ADB8)
     )
 }

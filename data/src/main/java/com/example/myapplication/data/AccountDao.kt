@@ -36,16 +36,6 @@ interface AccountDao {
         }
     }
 
-    @Transaction
-    suspend fun replaceAllAccountsAtomic(accounts: List<AccountEntity>) {
-        val tempAccounts = accounts.map { it.copy(id = -(it.id + 1)) }
-        insertAccounts(tempAccounts)
-        deleteAllAccounts()
-        if (accounts.isNotEmpty()) {
-            insertAccounts(accounts)
-        }
-    }
-
     @Delete
     suspend fun deleteAccount(account: AccountEntity)
 

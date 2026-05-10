@@ -1,7 +1,5 @@
 package com.example.myapplication.data
 
-import android.content.Context
-import android.net.Uri
 import android.util.Base64
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -34,7 +32,7 @@ object ExportManager {
         val password: String? = null
     )
 
-    private fun buildExportJson(accounts: List<Account>): JSONObject {
+    private fun buildExportJson(accounts: List<Account>, encrypted: Boolean = false): JSONObject {
         val jsonArray = JSONArray()
         accounts.forEach { account ->
             val obj = JSONObject().apply {
@@ -52,33 +50,12 @@ object ExportManager {
 
         return JSONObject().apply {
             put("version", EXPORT_FORMAT_VERSION)
-            put("timestamp", SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ", Locale.US).format(Date()) as String)
+            put("timestamp", SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ", Locale.US).format(Date()))
             put("accounts", jsonArray)
-        }
-    }
-
-    private fun buildSecureExportJson(accounts: List<Account>): JSONObject {
-        val jsonArray = JSONArray()
-        accounts.forEach { account ->
-            val obj = JSONObject().apply {
-                put("name", account.name)
-                put("subtitle", account.subtitle)
-                put("password", account.password)
-                put("notes", account.notes)
-                put("colorValue", account.color.value.toInt())
-                put("initial", account.initial)
-                put("category", account.category)
-                put("favorite", account.favorite)
+            if (encrypted) {
+                put("encrypted", true)
+                put("securityNotice", "此文件已加密，需要密码才能查看内容")
             }
-            jsonArray.put(obj)
-        }
-
-        return JSONObject().apply {
-            put("version", EXPORT_FORMAT_VERSION)
-            put("timestamp", SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ", Locale.US).format(Date()) as String)
-            put("encrypted", true)
-            put("accounts", jsonArray)
-            put("securityNotice", "此文件已加密，需要密码才能查看内容")
         }
     }
 
@@ -152,50 +129,8 @@ object ExportManager {
         return String(decryptedBytes, Charsets.UTF_8)
     }
 
-    suspend fun exportToJson(context: Context, uri: Uri, options: ExportOptions = ExportOptions()): Result<Unit> = withContext(Dispatchers.IO) {
-        try {
-            val accounts = AccountManager.accountsFlow.value
-
-            if (accounts.isEmpty()) {
-                return@withContext Result.failure(ExportException("没有账号数据可导出"))
-            }
-
-            val outputBytes: ByteArray
-            val securityWarning: String
-
-            if (options.encrypt && options.password != null) {
-                AppLogger.i("ExportManager: exporting ${accounts.size} accounts with password encryption")
-                val jsonObject = buildSecureExportJson(accounts)
-                outputBytes = encryptWithPassword(jsonObject.toString(2), options.password)
-                securityWarning = "安全导出"
-            } else {
-                AppLogger.i("ExportManager: exporting ${accounts.size} accounts (unencrypted)")
-                val jsonObject = buildExportJson(accounts)
-                outputBytes = jsonObject.toString(2).toByteArray(Charsets.UTF_8)
-                securityWarning = "未加密导出 - 文件包含明文密码！"
-            }
-
-            context.contentResolver.openOutputStream(uri)?.use { outputStream ->
-                outputStream.write(outputBytes)
-            } ?: throw ExportException("无法打开输出文件")
-
-            AppLogger.i("ExportManager: export completed - $securityWarning")
-            Result.success(Unit)
-        } catch (e: ExportException) {
-            AppLogger.e("ExportManager: export failed", e)
-            Result.failure(e)
-        } catch (e: Exception) {
-            AppLogger.e("ExportManager: unexpected error during export", e)
-            Result.failure(ExportException("导出失败：${e.message}", e))
-        }
-    }
-
     fun getFileName(encrypted: Boolean = false): String {
         return if (encrypted) ENCRYPTED_EXPORT_FILE_NAME else EXPORT_FILE_NAME
-    }
-
-    fun getFileNameForOptions(options: ExportOptions): String {
-        return if (options.encrypt) ENCRYPTED_EXPORT_FILE_NAME else EXPORT_FILE_NAME
     }
 
     suspend fun exportToJsonBytes(options: ExportOptions): Result<ByteArray> = withContext(Dispatchers.IO) {
@@ -207,7 +142,7 @@ object ExportManager {
             }
 
             if (options.encrypt && options.password != null) {
-                val jsonObject = buildSecureExportJson(accounts)
+                val jsonObject = buildExportJson(accounts, encrypted = true)
                 Result.success(encryptWithPassword(jsonObject.toString(2), options.password))
             } else {
                 val jsonObject = buildExportJson(accounts)

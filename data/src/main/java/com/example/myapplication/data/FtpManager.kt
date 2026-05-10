@@ -194,10 +194,6 @@ object FtpManager {
         }
     }
 
-    fun clearConfig() {
-        prefs.edit().clear().apply()
-    }
-
     data class RemoteFile(
         val name: String,
         val size: Long,

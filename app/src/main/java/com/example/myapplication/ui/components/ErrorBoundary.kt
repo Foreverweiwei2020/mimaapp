@@ -75,11 +75,6 @@ private fun ErrorBoundaryContent(
 }
 
 @Composable
-fun handleError(throwable: Throwable) {
-    LocalErrorHandler.current?.invoke(throwable)
-}
-
-@Composable
 private fun ErrorFallback(
     errorState: ErrorState,
     onReset: () -> Unit

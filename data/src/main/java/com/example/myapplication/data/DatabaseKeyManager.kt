@@ -14,7 +14,6 @@ private const val KEY_DB_KEY = "db_encryption_key"
  * Manages AES-256 database encryption keys stored in EncryptedSharedPreferences.
  * The generated passphrase is used with SQLCipher to encrypt the Room database.
  */
-@Suppress("UNUSED")
 object DatabaseKeyManager {
     private lateinit var prefs: SharedPreferences
 

@@ -41,7 +41,6 @@ import com.example.myapplication.data.ExportManager
 import com.example.myapplication.data.ImportManager
 import com.example.myapplication.data.rememberAccounts
 import com.example.myapplication.ui.components.*
-import com.example.myapplication.ui.components.ExpandableCard
 import com.example.myapplication.ui.theme.*
 import com.example.myapplication.ui.viewmodel.PasswordManagerViewModel
 import com.example.myapplication.Strings
@@ -245,8 +244,6 @@ fun PasswordManagerScreen(
     val pendingDeleteAccountId by passwordViewModel.pendingDeleteAccountId.collectAsState()
     val isInitialLoading by passwordViewModel.isInitialLoading.collectAsState()
     var isExpanded by remember { mutableStateOf(false) }
-
-    val CLIPBOARD_AUTO_CLEAR_MS = 60_000L
 
     fun clearClipboardIfMatches(clipboard: ClipboardManager, expectedText: String) {
         try {

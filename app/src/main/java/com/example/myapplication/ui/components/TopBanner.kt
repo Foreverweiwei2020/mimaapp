@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,8 +44,7 @@ fun TopBanner(
     onImportClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onExpandClick: () -> Unit = {},
-    isExpanded: Boolean = false,
-    content: @Composable BoxScope.() -> Unit = {}
+    isExpanded: Boolean = false
 ) {
     val context = LocalContext.current
     val screenBg = MaterialTheme.colorScheme.screenBackground
@@ -94,7 +92,6 @@ fun TopBanner(
                     .align(Alignment.BottomEnd)
                     .padding(end = 19.dp, bottom = 8.dp)
             )
-            content()
         }
     }
 }
