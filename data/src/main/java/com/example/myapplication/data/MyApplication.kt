@@ -25,6 +25,13 @@ class MyApplication : Application() {
         BackupManager.init(this)
         FtpManager.init(this)
 
+        // 启动远程颜色配置拉取（失败则用编译时默认色）
+        // 本地测试（模拟器）: http://10.0.2.2:8080/
+        // 本地测试（真机）:   http://192.168.31.236:8080/
+        // 线上环境:         https://你的域名.com/yanse/
+        RemoteColorManager.serverUrl = "http://192.168.31.236/yanse/index.php"
+        RemoteColorManager.init(this)
+
         if (BackupManager.isAutoBackupEnabled) {
             AutoBackupScheduler.scheduleAutoBackup(this, BackupManager.backupIntervalHours)
         }

@@ -45,12 +45,10 @@ import com.example.myapplication.ui.theme.*
 import com.example.myapplication.ui.viewmodel.PasswordManagerViewModel
 import com.example.myapplication.Strings
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 private const val CLIPBOARD_AUTO_CLEAR_MS = 60_000L
-private const val INITIAL_LOAD_SIZE = 5
-private const val ITEMS_PER_PAGE = 4
+// LazyColumn uses built-in virtualization, no manual pagination needed
 
 private val specialCharsRegex = Regex("[\\s\\-_.,!@#$%^&*()]+")
 
@@ -316,35 +314,10 @@ fun PasswordManagerScreen(
         }
     }
 
-    var visibleItemCount by remember { mutableIntStateOf(INITIAL_LOAD_SIZE) }
-    val itemsPerPage = ITEMS_PER_PAGE
-
-    LaunchedEffect(listState) {
-        snapshotFlow { listState.layoutInfo }
-            .distinctUntilChanged()
-            .collect { layoutInfo ->
-                val totalItems = layoutInfo.totalItemsCount
-                val lastVisibleIndex = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-                if (totalItems > 0 && lastVisibleIndex >= visibleItemCount - 2) {
-                    if (visibleItemCount < totalItems) {
-                        visibleItemCount = minOf(visibleItemCount + itemsPerPage, totalItems)
-                    }
-                }
-            }
-    }
-
     val filteredAccounts by remember {
         derivedStateOf {
             accounts.filter { matchesFilter(it, debouncedQuery, selectedCategory) }
         }
-    }
-    val displayedAccounts = remember(filteredAccounts, visibleItemCount) {
-        filteredAccounts.asReversed().take(visibleItemCount.coerceAtMost(filteredAccounts.size))
-    }
-    val totalFilteredCount = filteredAccounts.size
-
-    val hasMore = remember(totalFilteredCount, visibleItemCount) {
-        totalFilteredCount > visibleItemCount
     }
 
     val categories by passwordViewModel.categoriesFlow.collectAsState()
@@ -493,11 +466,7 @@ fun PasswordManagerScreen(
                             )
                         }
 
-                        val accountsToShow = if (filteredAccounts.isEmpty()) {
-                            if (debouncedQuery.isEmpty() && selectedCategory == null) emptyList() else displayedAccounts
-                        } else {
-                            displayedAccounts
-                        }
+                        val accountsToShow = filteredAccounts.asReversed()
 
                         if (accountsToShow.isEmpty()) {
                             item(key = "empty_state") {
@@ -509,7 +478,7 @@ fun PasswordManagerScreen(
                             }
                         } else {
                             items(
-                                items = displayedAccounts,
+                                items = accountsToShow,
                                 key = { account: Account -> account.id }
                             ) { account: Account ->
                                 AccountCardItem(
@@ -548,7 +517,7 @@ fun PasswordManagerScreen(
                 visible = isExpanded,
                 modifier = Modifier
                     .align(androidx.compose.ui.Alignment.TopCenter)
-                    .padding(top = 92.dp),
+                    .padding(top = 80.dp),
                 enter = expandVertically(),
                 exit = shrinkVertically()
             ) {

@@ -5,6 +5,15 @@
             <certificates src="system" />
         </trust-anchors>
     </base-config>
+    <!-- 本地测试：允许 HTTP 访问 -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">10.0.2.2</domain>
+        <domain includeSubdomains="true">192.168.31.236</domain>
+        <domain includeSubdomains="true">localhost</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
     <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="true">google.com</domain>
         <domain includeSubdomains="true">google.cn</domain>

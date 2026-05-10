@@ -169,20 +169,16 @@ fun AppNavigation(initialDeepLinkUri: Uri? = null) {
                 navController = navController,
                 startDestination = Routes.PASSWORD_MANAGER,
                 enterTransition = {
-                    fadeIn(animationSpec = tween(300)) +
-                    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(300))
+                    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(250))
                 },
                 exitTransition = {
-                    fadeOut(animationSpec = tween(300)) +
-                    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(300))
+                    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(200))
                 },
                 popEnterTransition = {
-                    fadeIn(animationSpec = tween(300)) +
-                    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(300))
+                    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(200))
                 },
                 popExitTransition = {
-                    fadeOut(animationSpec = tween(300)) +
-                    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(300))
+                    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(250))
                 }
             ) {
             composable(Routes.PASSWORD_MANAGER) {

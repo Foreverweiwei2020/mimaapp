@@ -48,8 +48,6 @@ import com.example.myapplication.Strings
 
 private val CardShape = RoundedCornerShape(16.dp)
 private val ActionButtonBgColor = Color(0xFFF3F7FE)
-private val ShadowSpotColor = Color.Black.copy(alpha = 0.08f)
-private val ShadowAmbientColor = Color.Black.copy(alpha = 0.06f)
 
 private val AvatarColors = listOf(
     Color(0xFF1677FF),
@@ -94,12 +92,6 @@ fun AccountCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = 6.dp,
-                shape = CardShape,
-                spotColor = ShadowSpotColor,
-                ambientColor = ShadowAmbientColor
-            )
             .clip(CardShape)
             .clickable(
                 interactionSource = interactionSource,
@@ -107,6 +99,7 @@ fun AccountCard(
                 onClick = { onViewClick?.invoke(account) }
             ),
         shape = CardShape,
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.accountCardBackground)
     ) {
         Row(
